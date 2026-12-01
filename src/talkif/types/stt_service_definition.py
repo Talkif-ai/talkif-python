@@ -3,15 +3,34 @@
 import typing
 
 import pydantic
+import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.serialization import FieldMetadata
 
 
 class SttServiceDefinition(UniversalBaseModel):
     """
     STT service configuration
 
-    Supports: deepgram, soniox, elevenlabs, cartesia.
+    Providers: `deepgram`, `soniox`, `elevenlabs`, `cartesia`, `aws` and `xai`.
+    `GET /api/v1/models` lists the models each one offers.
     Use `language` for single-language providers, `languages` for Soniox multi-language.
+    """
+
+    agent_text: typing_extensions.Annotated[
+        typing.Optional[bool],
+        FieldMetadata(alias="agentText"),
+        pydantic.Field(
+            alias="agentText",
+            description="Send the agent's spoken replies to the speech-to-text model, so it\nrecognizes names and numbers the agent said when the caller repeats\nthem. Soniox `stt-rt-v6` and later only. Billed as a per-minute add-on\nto the STT rate: `pricing.agentTextPerMinuteMicrocents` on the model in\n`GET /api/v1/models/stt`. Off when absent.",
+        ),
+    ] = None
+    """
+    Send the agent's spoken replies to the speech-to-text model, so it
+    recognizes names and numbers the agent said when the caller repeats
+    them. Soniox `stt-rt-v6` and later only. Billed as a per-minute add-on
+    to the STT rate: `pricing.agentTextPerMinuteMicrocents` on the model in
+    `GET /api/v1/models/stt`. Off when absent.
     """
 
     keywords: typing.Optional[typing.List[str]] = pydantic.Field(default=None)

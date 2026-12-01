@@ -13,6 +13,29 @@ class SttPricing(UniversalBaseModel):
     STT pricing from database
     """
 
+    agent_text_per_minute_display: typing_extensions.Annotated[
+        typing.Optional[str],
+        FieldMetadata(alias="agentTextPerMinuteDisplay"),
+        pydantic.Field(
+            alias="agentTextPerMinuteDisplay", description='Human-readable agent text add-on (e.g., "$0.0007")'
+        ),
+    ] = None
+    """
+    Human-readable agent text add-on (e.g., "$0.0007")
+    """
+
+    agent_text_per_minute_microcents: typing_extensions.Annotated[
+        typing.Optional[int],
+        FieldMetadata(alias="agentTextPerMinuteMicrocents"),
+        pydantic.Field(
+            alias="agentTextPerMinuteMicrocents",
+            description="Per-minute add-on when the flow turns on agent text, in microcents",
+        ),
+    ] = None
+    """
+    Per-minute add-on when the flow turns on agent text, in microcents
+    """
+
     rate_per_minute_display: typing_extensions.Annotated[
         str,
         FieldMetadata(alias="ratePerMinuteDisplay"),

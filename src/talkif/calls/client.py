@@ -4,7 +4,13 @@ import datetime as dt
 import typing
 
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
+from ..core.pagination import AsyncPager, SyncPager
 from ..core.request_options import RequestOptions
+from ..types.action_importance import ActionImportance
+from ..types.action_status import ActionStatus
+from ..types.call_action import CallAction
+from ..types.call_action_list_response import CallActionListResponse
+from ..types.call_details_response import CallDetailsResponse
 from ..types.call_direction import CallDirection
 from ..types.call_insights import CallInsights
 from ..types.call_list_response import CallListResponse
@@ -14,9 +20,14 @@ from ..types.call_sort_field import CallSortField
 from ..types.call_source import CallSource
 from ..types.call_status import CallStatus
 from ..types.call_transcript_response import CallTranscriptResponse
+from ..types.create_web_rtc_call_response import CreateWebRtcCallResponse
+from ..types.flow_definition import FlowDefinition
+from ..types.ice_server_entry import IceServerEntry
+from ..types.ice_servers_response import IceServersResponse
 from ..types.make_call_response import MakeCallResponse
 from ..types.recording_url_response import RecordingUrlResponse
 from ..types.sort_direction import SortDirection
+from ..types.web_rtc_offer_response import WebRtcOfferResponse
 from .raw_client import AsyncRawCallsClient, RawCallsClient
 
 # this is used as the default value for optional parameters
@@ -61,7 +72,7 @@ class CallsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CallListResponse:
         """
-        Returns the account's calls, newest first, with optional filters. Use `status` to narrow to live calls (for example `in_progress`), `flowId` / `campaignId` / `contactId` to scope by resource, and `startDate` / `endDate` for a time window.
+        Returns the account's calls, newest first, with optional filters. Use `status` to narrow to live calls (for example `inprogress`), `flowId` / `campaignId` / `contactId` to scope by resource, and `startDate` / `endDate` for a time window.
 
         Parameters
         ----------
@@ -164,12 +175,9 @@ class CallsClient:
         from_number: str,
         provider_id: str,
         to_number: str,
-        campaign_contact_id: typing.Optional[str] = OMIT,
-        campaign_id: typing.Optional[str] = OMIT,
         contact_id: typing.Optional[str] = OMIT,
         flow_version: typing.Optional[str] = OMIT,
         metadata: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
-        source: typing.Optional[CallSource] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> MakeCallResponse:
         """
@@ -179,7 +187,7 @@ class CallsClient:
 
         Returns:
         - 201 Created: Call initiated immediately (capacity available)
-        - 202 Accepted: Call queued for later processing (at capacity/rate limited)
+        - 202 Accepted: Call queued for later processing (system busy)
 
         Parameters
         ----------
@@ -195,12 +203,6 @@ class CallsClient:
         to_number : str
             Destination phone number in E.164 format (emergency numbers blocked)
 
-        campaign_contact_id : typing.Optional[str]
-            Campaign contact ID for per-contact status tracking
-
-        campaign_id : typing.Optional[str]
-            Campaign ID if this call is part of a bulk campaign
-
         contact_id : typing.Optional[str]
             Contact ID to associate with this call
 
@@ -208,9 +210,8 @@ class CallsClient:
             Flow version to use, defaults to current published version
 
         metadata : typing.Optional[typing.Dict[str, typing.Any]]
-            Additional metadata to attach to the call
-
-        source : typing.Optional[CallSource]
+            Additional metadata to attach to the call. Key names the platform
+            reserves for its own use are dropped.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -218,7 +219,7 @@ class CallsClient:
         Returns
         -------
         MakeCallResponse
-            Call initiated or queued
+            Call initiated (`type: "initiated"`)
 
         Examples
         --------
@@ -239,13 +240,515 @@ class CallsClient:
             from_number=from_number,
             provider_id=provider_id,
             to_number=to_number,
-            campaign_contact_id=campaign_contact_id,
-            campaign_id=campaign_id,
             contact_id=contact_id,
             flow_version=flow_version,
             metadata=metadata,
-            source=source,
             request_options=request_options,
+        )
+        return _response.data
+
+    def list_call_actions(
+        self,
+        *,
+        status: typing.Optional[ActionStatus] = None,
+        importance: typing.Optional[ActionImportance] = None,
+        limit: typing.Optional[int] = None,
+        offset: typing.Optional[int] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> CallActionListResponse:
+        """
+        What people still have to do after the account's calls, most important
+        first, then newest first. Lists open actions unless `status` says otherwise.
+
+        Parameters
+        ----------
+        status : typing.Optional[ActionStatus]
+            Which actions to list (default: open)
+
+        importance : typing.Optional[ActionImportance]
+            Only actions of this importance
+
+        limit : typing.Optional[int]
+            Maximum number of items to return (default: 20, max: 100)
+
+        offset : typing.Optional[int]
+            Number of items to skip (default: 0)
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CallActionListResponse
+            A page of actions
+
+        Examples
+        --------
+        from talkif import Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        client.calls.list_call_actions()
+        """
+        _response = self._raw_client.list_call_actions(
+            status=status, importance=importance, limit=limit, offset=offset, request_options=request_options
+        )
+        return _response.data
+
+    def update_call_action(
+        self, action_id: str, *, status: ActionStatus, request_options: typing.Optional[RequestOptions] = None
+    ) -> CallAction:
+        """
+        Marks an action done or dismissed, or reopens it.
+
+        Parameters
+        ----------
+        action_id : str
+            Action ID
+
+        status : ActionStatus
+            The new status; `open` reopens a closed action
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CallAction
+            The updated action
+
+        Examples
+        --------
+        from talkif import Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        client.calls.update_call_action(
+            action_id="actionId",
+            status="open",
+        )
+        """
+        _response = self._raw_client.update_call_action(action_id, status=status, request_options=request_options)
+        return _response.data
+
+    def list_active_calls(
+        self,
+        *,
+        limit: typing.Optional[int] = None,
+        offset: typing.Optional[int] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> SyncPager[CallResponse, CallListResponse]:
+        """
+        Returns the account's calls that are still live (queued, ringing or in
+        progress), newest first.
+
+        Parameters
+        ----------
+        limit : typing.Optional[int]
+            Max items to return (1-100, default 10)
+
+        offset : typing.Optional[int]
+            Items to skip (default 0)
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        SyncPager[CallResponse, CallListResponse]
+            Paginated list of active calls
+
+        Examples
+        --------
+        from talkif import Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        response = client.calls.list_active_calls()
+        for item in response:
+            yield item
+        # alternatively, you can paginate page-by-page
+        for page in response.iter_pages():
+            yield page
+        """
+        return self._raw_client.list_active_calls(limit=limit, offset=offset, request_options=request_options)
+
+    def list_call_history(
+        self,
+        *,
+        limit: typing.Optional[int] = None,
+        offset: typing.Optional[int] = None,
+        start_date: typing.Optional[dt.datetime] = None,
+        end_date: typing.Optional[dt.datetime] = None,
+        status: typing.Optional[CallStatus] = None,
+        direction: typing.Optional[CallDirection] = None,
+        source: typing.Optional[CallSource] = None,
+        phone_number: typing.Optional[str] = None,
+        is_lead: typing.Optional[bool] = None,
+        flow_id: typing.Optional[str] = None,
+        contact_id: typing.Optional[str] = None,
+        schedule_id: typing.Optional[str] = None,
+        campaign_id: typing.Optional[str] = None,
+        provider_type: typing.Optional[CallProviderType] = None,
+        search: typing.Optional[str] = None,
+        sort_by: typing.Optional[CallSortField] = None,
+        sort_direction: typing.Optional[SortDirection] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> SyncPager[CallResponse, CallListResponse]:
+        """
+        Same result as `GET /api/v1/calls`: the account's calls, newest first,
+        with the same filters. Prefer `GET /api/v1/calls` in new integrations.
+
+        Parameters
+        ----------
+        limit : typing.Optional[int]
+            Maximum number of items to return (default: 20, max: 100)
+
+        offset : typing.Optional[int]
+            Number of items to skip for pagination (default: 0)
+
+        start_date : typing.Optional[dt.datetime]
+            Only include calls after this timestamp (inclusive)
+
+        end_date : typing.Optional[dt.datetime]
+            Only include calls before this timestamp (inclusive)
+
+        status : typing.Optional[CallStatus]
+            Filter by call status
+
+        direction : typing.Optional[CallDirection]
+            Filter by call direction
+
+        source : typing.Optional[CallSource]
+            Filter by call source (direct, scheduled, campaign)
+
+        phone_number : typing.Optional[str]
+            Filter by phone number — matches either the from or to number (E.164)
+
+        is_lead : typing.Optional[bool]
+            Filter by whether the call was triggered by a Meta lead form (true = lead-driven only)
+
+        flow_id : typing.Optional[str]
+            Filter by flow ID
+
+        contact_id : typing.Optional[str]
+            Filter by contact ID
+
+        schedule_id : typing.Optional[str]
+            Filter by schedule ID (for scheduled calls)
+
+        campaign_id : typing.Optional[str]
+            Filter by campaign ID (for campaign calls)
+
+        provider_type : typing.Optional[CallProviderType]
+            Filter by telephony provider type (channel)
+
+        search : typing.Optional[str]
+            Free-text search across the contact name and the raw from/to phone
+            numbers (case-insensitive substring). Matches calls to/from numbers that
+            were never saved as contacts.
+
+        sort_by : typing.Optional[CallSortField]
+            Field to sort results by (default: creation time)
+
+        sort_direction : typing.Optional[SortDirection]
+            Sort direction for `sortBy` (default: desc)
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        SyncPager[CallResponse, CallListResponse]
+            Paginated list of calls
+
+        Examples
+        --------
+        from talkif import Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        response = client.calls.list_call_history()
+        for item in response:
+            yield item
+        # alternatively, you can paginate page-by-page
+        for page in response.iter_pages():
+            yield page
+        """
+        return self._raw_client.list_call_history(
+            limit=limit,
+            offset=offset,
+            start_date=start_date,
+            end_date=end_date,
+            status=status,
+            direction=direction,
+            source=source,
+            phone_number=phone_number,
+            is_lead=is_lead,
+            flow_id=flow_id,
+            contact_id=contact_id,
+            schedule_id=schedule_id,
+            campaign_id=campaign_id,
+            provider_type=provider_type,
+            search=search,
+            sort_by=sort_by,
+            sort_direction=sort_direction,
+            request_options=request_options,
+        )
+
+    def create_webrtc_call(
+        self,
+        *,
+        flow_id: str,
+        metadata: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> CreateWebRtcCallResponse:
+        """
+        Starts a browser call against the published version of a flow and
+        assigns an agent to it. Send the SDP offer next with
+        `POST /api/v1/calls/webrtc/{callId}/offer`. To try unpublished changes,
+        use `POST /api/v1/calls/webrtc/test`. The call is billed like any other
+        call and needs a positive balance.
+
+        Parameters
+        ----------
+        flow_id : str
+            Flow ID to use for the AI conversation
+
+        metadata : typing.Optional[typing.Dict[str, typing.Any]]
+            Additional metadata to attach to the call. Key names the platform
+            reserves for its own use are dropped.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreateWebRtcCallResponse
+            WebRTC call created
+
+        Examples
+        --------
+        from talkif import Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        client.calls.create_webrtc_call(
+            flow_id="550e8400-e29b-41d4-a716-446655440000",
+        )
+        """
+        _response = self._raw_client.create_webrtc_call(
+            flow_id=flow_id, metadata=metadata, request_options=request_options
+        )
+        return _response.data
+
+    def get_webrtc_ice_servers(self, *, request_options: typing.Optional[RequestOptions] = None) -> IceServersResponse:
+        """
+        Returns STUN/TURN servers with short-lived credentials issued for this
+        request. Fetch them before creating the peer connection and fetch new ones
+        for each call; they stop working after `ttl` seconds.
+
+        Parameters
+        ----------
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        IceServersResponse
+            ICE servers with short-lived credentials
+
+        Examples
+        --------
+        from talkif import Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        client.calls.get_webrtc_ice_servers()
+        """
+        _response = self._raw_client.get_webrtc_ice_servers(request_options=request_options)
+        return _response.data
+
+    def create_webrtc_test_call(
+        self,
+        *,
+        definition: FlowDefinition,
+        flow_id: str,
+        metadata: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> CreateWebRtcCallResponse:
+        """
+        Starts a browser call that runs the flow definition sent in the request
+        instead of the published version, so changes can be tried before
+        publishing. The definition is validated first. The call is recorded with
+        version `draft` and billed like any other call.
+
+        Parameters
+        ----------
+        definition : FlowDefinition
+            Flow definition to run instead of the published version
+
+        flow_id : str
+            Flow ID to test with a draft definition
+
+        metadata : typing.Optional[typing.Dict[str, typing.Any]]
+            Additional metadata to attach to the call. Key names the platform
+            reserves for its own use are dropped.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreateWebRtcCallResponse
+            WebRTC test call created
+
+        Examples
+        --------
+        from talkif import AgentDefinition, FlowDefinition, ServiceDefinition, Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        client.calls.create_webrtc_test_call(
+            definition=FlowDefinition(
+                initial_node="main_agent_1",
+                nodes={
+                    "key": AgentDefinition(
+                        name="Appointment Reminder",
+                        type="main_agent",
+                    )
+                },
+                services=ServiceDefinition(),
+            ),
+            flow_id="550e8400-e29b-41d4-a716-446655440000",
+        )
+        """
+        _response = self._raw_client.create_webrtc_test_call(
+            definition=definition, flow_id=flow_id, metadata=metadata, request_options=request_options
+        )
+        return _response.data
+
+    def get_webrtc_call(self, call_id: str, *, request_options: typing.Optional[RequestOptions] = None) -> CallResponse:
+        """
+        Returns the current state of a browser call.
+
+        Parameters
+        ----------
+        call_id : str
+            Call ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CallResponse
+            WebRTC call details
+
+        Examples
+        --------
+        from talkif import Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        client.calls.get_webrtc_call(
+            call_id="callId",
+        )
+        """
+        _response = self._raw_client.get_webrtc_call(call_id, request_options=request_options)
+        return _response.data
+
+    def cancel_webrtc_call(self, call_id: str, *, request_options: typing.Optional[RequestOptions] = None) -> None:
+        """
+        Gives up a browser call before its SDP offer was sent, for example when
+        the caller leaves the call screen. The agent reserved for the call is
+        released at once and the call ends as `canceled`; an agent that never
+        connected is not billed. A call that already started is hung up, as with
+        `POST /api/v1/calls/{callId}/end`. Canceling an ended call does nothing.
+
+        Parameters
+        ----------
+        call_id : str
+            Call ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        None
+
+        Examples
+        --------
+        from talkif import Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        client.calls.cancel_webrtc_call(
+            call_id="callId",
+        )
+        """
+        _response = self._raw_client.cancel_webrtc_call(call_id, request_options=request_options)
+        return _response.data
+
+    def relay_webrtc_offer(
+        self,
+        call_id: str,
+        *,
+        sdp: str,
+        ice_servers: typing.Optional[typing.Sequence[IceServerEntry]] = OMIT,
+        use_smart_turn: typing.Optional[bool] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> WebRtcOfferResponse:
+        """
+        Sends the browser's SDP offer to the call's agent and returns the SDP
+        answer.
+
+        Parameters
+        ----------
+        call_id : str
+            Call ID
+
+        sdp : str
+            WebRTC SDP offer string
+
+        ice_servers : typing.Optional[typing.Sequence[IceServerEntry]]
+            Ignored; the agent uses ICE servers Talkif issues for it (accepted so older clients keep working)
+
+        use_smart_turn : typing.Optional[bool]
+            Whether to use smart TURN server selection
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        WebRtcOfferResponse
+            WebRTC offer relayed
+
+        Examples
+        --------
+        from talkif import Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        client.calls.relay_webrtc_offer(
+            call_id="callId",
+            sdp="v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\n...",
+        )
+        """
+        _response = self._raw_client.relay_webrtc_offer(
+            call_id, sdp=sdp, ice_servers=ice_servers, use_smart_turn=use_smart_turn, request_options=request_options
         )
         return _response.data
 
@@ -302,7 +805,8 @@ class CallsClient:
         - Re-analyze calls with updated AI model
 
         Requires the call to be in a terminal state (COMPLETED/FAILED/etc.)
-        and have a transcript available.
+        and have a transcript available. Refused while the automatic analysis of
+        the call is still running (`analysisStatus` on the call details).
 
         Parameters
         ----------
@@ -329,6 +833,81 @@ class CallsClient:
         )
         """
         _response = self._raw_client.analyze_call(call_id, request_options=request_options)
+        return _response.data
+
+    def get_call_details_full(
+        self, call_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> CallDetailsResponse:
+        """
+        Returns comprehensive call information including:
+        - Basic call data
+        - Contact info (name, phone, email, company)
+        - Flow info (name, version)
+        - Transcript (structured messages with timestamps)
+        - AI Analysis (summary, sentiment, intents, topics, action items, outcome)
+        - Cost breakdown (LLM, TTS, STT, Telephony with details)
+        - Quality metrics (MOS, jitter, latency, packet loss)
+        - Timeline events
+
+        Parameters
+        ----------
+        call_id : str
+            Call ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CallDetailsResponse
+            Full call details
+
+        Examples
+        --------
+        from talkif import Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        client.calls.get_call_details_full(
+            call_id="callId",
+        )
+        """
+        _response = self._raw_client.get_call_details_full(call_id, request_options=request_options)
+        return _response.data
+
+    def end_active_call(self, call_id: str, *, request_options: typing.Optional[RequestOptions] = None) -> CallResponse:
+        """
+        Hangs up a live call immediately. Idempotent: a call that has already
+        ended returns its current state without error. The returned status may
+        still read as in progress for a moment; the final status follows once
+        the carrier confirms the hangup.
+
+        Parameters
+        ----------
+        call_id : str
+            Call ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CallResponse
+            The call after the hangup request
+
+        Examples
+        --------
+        from talkif import Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        client.calls.end_active_call(
+            call_id="callId",
+        )
+        """
+        _response = self._raw_client.end_active_call(call_id, request_options=request_options)
         return _response.data
 
     def get_call_recording(
@@ -437,6 +1016,57 @@ class CallsClient:
         _response = self._raw_client.get_call_transcript(call_id, request_options=request_options)
         return _response.data
 
+    def stream_call_events(self, *, request_options: typing.Optional[RequestOptions] = None) -> None:
+        """
+        Opens a WebSocket that streams live call events for the account. Send a
+        standard WebSocket upgrade request (`Connection: Upgrade`,
+        `Upgrade: websocket`) with your API key in the `Authorization` header; the
+        server answers `101 Switching Protocols`. OpenAPI cannot describe the
+        messages exchanged after the upgrade, so they are listed here.
+
+        **Client → server** (JSON text frames, `type` field):
+        - `{"type":"subscribe","call_id":"<uuid>","replay":true}` follows one call;
+          `replay` first sends the call's earlier events, once per call on a
+          connection (a repeated request subscribes without them). Omit `call_id`
+          to follow every call in the account.
+        - `{"type":"unsubscribe","call_id":"<uuid>"}` stops following a call (or the
+          account-wide stream when `call_id` is omitted).
+        - `{"type":"ping"}`: the server answers `pong`.
+
+        **Server → client**: every frame is an envelope
+        `{"v":1,"type":"<event>","call_id":"<uuid>","seq":42,"ts":1767225600000,"data":{...}}`.
+        `seq` increases by one per frame on a connection, so a gap means frames were
+        dropped. Per-call event types: `status`, `error`, `transcript`, `interim`,
+        `tts`, `tts_word`, `speech`, `turn`, `node_transition`, `recording`,
+        `voicemail`. Account-wide event types: `call.created`, `call.status`,
+        `call.ended`. Under backpressure only `interim`, `tts` and `tts_word` frames
+        may be dropped. Events of one call can arrive out of order across types;
+        do not rely on cross-type ordering.
+
+        The server pings every 25 seconds and closes an idle connection after 5
+        minutes without any inbound frame.
+
+        Parameters
+        ----------
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        None
+
+        Examples
+        --------
+        from talkif import Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        client.calls.stream_call_events()
+        """
+        _response = self._raw_client.stream_call_events(request_options=request_options)
+        return _response.data
+
 
 class AsyncCallsClient:
     def __init__(self, *, client_wrapper: AsyncClientWrapper):
@@ -476,7 +1106,7 @@ class AsyncCallsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CallListResponse:
         """
-        Returns the account's calls, newest first, with optional filters. Use `status` to narrow to live calls (for example `in_progress`), `flowId` / `campaignId` / `contactId` to scope by resource, and `startDate` / `endDate` for a time window.
+        Returns the account's calls, newest first, with optional filters. Use `status` to narrow to live calls (for example `inprogress`), `flowId` / `campaignId` / `contactId` to scope by resource, and `startDate` / `endDate` for a time window.
 
         Parameters
         ----------
@@ -587,12 +1217,9 @@ class AsyncCallsClient:
         from_number: str,
         provider_id: str,
         to_number: str,
-        campaign_contact_id: typing.Optional[str] = OMIT,
-        campaign_id: typing.Optional[str] = OMIT,
         contact_id: typing.Optional[str] = OMIT,
         flow_version: typing.Optional[str] = OMIT,
         metadata: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
-        source: typing.Optional[CallSource] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> MakeCallResponse:
         """
@@ -602,7 +1229,7 @@ class AsyncCallsClient:
 
         Returns:
         - 201 Created: Call initiated immediately (capacity available)
-        - 202 Accepted: Call queued for later processing (at capacity/rate limited)
+        - 202 Accepted: Call queued for later processing (system busy)
 
         Parameters
         ----------
@@ -618,12 +1245,6 @@ class AsyncCallsClient:
         to_number : str
             Destination phone number in E.164 format (emergency numbers blocked)
 
-        campaign_contact_id : typing.Optional[str]
-            Campaign contact ID for per-contact status tracking
-
-        campaign_id : typing.Optional[str]
-            Campaign ID if this call is part of a bulk campaign
-
         contact_id : typing.Optional[str]
             Contact ID to associate with this call
 
@@ -631,9 +1252,8 @@ class AsyncCallsClient:
             Flow version to use, defaults to current published version
 
         metadata : typing.Optional[typing.Dict[str, typing.Any]]
-            Additional metadata to attach to the call
-
-        source : typing.Optional[CallSource]
+            Additional metadata to attach to the call. Key names the platform
+            reserves for its own use are dropped.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -641,7 +1261,7 @@ class AsyncCallsClient:
         Returns
         -------
         MakeCallResponse
-            Call initiated or queued
+            Call initiated (`type: "initiated"`)
 
         Examples
         --------
@@ -670,13 +1290,608 @@ class AsyncCallsClient:
             from_number=from_number,
             provider_id=provider_id,
             to_number=to_number,
-            campaign_contact_id=campaign_contact_id,
-            campaign_id=campaign_id,
             contact_id=contact_id,
             flow_version=flow_version,
             metadata=metadata,
-            source=source,
             request_options=request_options,
+        )
+        return _response.data
+
+    async def list_call_actions(
+        self,
+        *,
+        status: typing.Optional[ActionStatus] = None,
+        importance: typing.Optional[ActionImportance] = None,
+        limit: typing.Optional[int] = None,
+        offset: typing.Optional[int] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> CallActionListResponse:
+        """
+        What people still have to do after the account's calls, most important
+        first, then newest first. Lists open actions unless `status` says otherwise.
+
+        Parameters
+        ----------
+        status : typing.Optional[ActionStatus]
+            Which actions to list (default: open)
+
+        importance : typing.Optional[ActionImportance]
+            Only actions of this importance
+
+        limit : typing.Optional[int]
+            Maximum number of items to return (default: 20, max: 100)
+
+        offset : typing.Optional[int]
+            Number of items to skip (default: 0)
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CallActionListResponse
+            A page of actions
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import AsyncTalkif
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.calls.list_call_actions()
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.list_call_actions(
+            status=status, importance=importance, limit=limit, offset=offset, request_options=request_options
+        )
+        return _response.data
+
+    async def update_call_action(
+        self, action_id: str, *, status: ActionStatus, request_options: typing.Optional[RequestOptions] = None
+    ) -> CallAction:
+        """
+        Marks an action done or dismissed, or reopens it.
+
+        Parameters
+        ----------
+        action_id : str
+            Action ID
+
+        status : ActionStatus
+            The new status; `open` reopens a closed action
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CallAction
+            The updated action
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import AsyncTalkif
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.calls.update_call_action(
+                action_id="actionId",
+                status="open",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.update_call_action(action_id, status=status, request_options=request_options)
+        return _response.data
+
+    async def list_active_calls(
+        self,
+        *,
+        limit: typing.Optional[int] = None,
+        offset: typing.Optional[int] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncPager[CallResponse, CallListResponse]:
+        """
+        Returns the account's calls that are still live (queued, ringing or in
+        progress), newest first.
+
+        Parameters
+        ----------
+        limit : typing.Optional[int]
+            Max items to return (1-100, default 10)
+
+        offset : typing.Optional[int]
+            Items to skip (default 0)
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncPager[CallResponse, CallListResponse]
+            Paginated list of active calls
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import AsyncTalkif
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            response = await client.calls.list_active_calls()
+            async for item in response:
+                yield item
+
+            # alternatively, you can paginate page-by-page
+            async for page in response.iter_pages():
+                yield page
+
+
+        asyncio.run(main())
+        """
+        return await self._raw_client.list_active_calls(limit=limit, offset=offset, request_options=request_options)
+
+    async def list_call_history(
+        self,
+        *,
+        limit: typing.Optional[int] = None,
+        offset: typing.Optional[int] = None,
+        start_date: typing.Optional[dt.datetime] = None,
+        end_date: typing.Optional[dt.datetime] = None,
+        status: typing.Optional[CallStatus] = None,
+        direction: typing.Optional[CallDirection] = None,
+        source: typing.Optional[CallSource] = None,
+        phone_number: typing.Optional[str] = None,
+        is_lead: typing.Optional[bool] = None,
+        flow_id: typing.Optional[str] = None,
+        contact_id: typing.Optional[str] = None,
+        schedule_id: typing.Optional[str] = None,
+        campaign_id: typing.Optional[str] = None,
+        provider_type: typing.Optional[CallProviderType] = None,
+        search: typing.Optional[str] = None,
+        sort_by: typing.Optional[CallSortField] = None,
+        sort_direction: typing.Optional[SortDirection] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncPager[CallResponse, CallListResponse]:
+        """
+        Same result as `GET /api/v1/calls`: the account's calls, newest first,
+        with the same filters. Prefer `GET /api/v1/calls` in new integrations.
+
+        Parameters
+        ----------
+        limit : typing.Optional[int]
+            Maximum number of items to return (default: 20, max: 100)
+
+        offset : typing.Optional[int]
+            Number of items to skip for pagination (default: 0)
+
+        start_date : typing.Optional[dt.datetime]
+            Only include calls after this timestamp (inclusive)
+
+        end_date : typing.Optional[dt.datetime]
+            Only include calls before this timestamp (inclusive)
+
+        status : typing.Optional[CallStatus]
+            Filter by call status
+
+        direction : typing.Optional[CallDirection]
+            Filter by call direction
+
+        source : typing.Optional[CallSource]
+            Filter by call source (direct, scheduled, campaign)
+
+        phone_number : typing.Optional[str]
+            Filter by phone number — matches either the from or to number (E.164)
+
+        is_lead : typing.Optional[bool]
+            Filter by whether the call was triggered by a Meta lead form (true = lead-driven only)
+
+        flow_id : typing.Optional[str]
+            Filter by flow ID
+
+        contact_id : typing.Optional[str]
+            Filter by contact ID
+
+        schedule_id : typing.Optional[str]
+            Filter by schedule ID (for scheduled calls)
+
+        campaign_id : typing.Optional[str]
+            Filter by campaign ID (for campaign calls)
+
+        provider_type : typing.Optional[CallProviderType]
+            Filter by telephony provider type (channel)
+
+        search : typing.Optional[str]
+            Free-text search across the contact name and the raw from/to phone
+            numbers (case-insensitive substring). Matches calls to/from numbers that
+            were never saved as contacts.
+
+        sort_by : typing.Optional[CallSortField]
+            Field to sort results by (default: creation time)
+
+        sort_direction : typing.Optional[SortDirection]
+            Sort direction for `sortBy` (default: desc)
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncPager[CallResponse, CallListResponse]
+            Paginated list of calls
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import AsyncTalkif
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            response = await client.calls.list_call_history()
+            async for item in response:
+                yield item
+
+            # alternatively, you can paginate page-by-page
+            async for page in response.iter_pages():
+                yield page
+
+
+        asyncio.run(main())
+        """
+        return await self._raw_client.list_call_history(
+            limit=limit,
+            offset=offset,
+            start_date=start_date,
+            end_date=end_date,
+            status=status,
+            direction=direction,
+            source=source,
+            phone_number=phone_number,
+            is_lead=is_lead,
+            flow_id=flow_id,
+            contact_id=contact_id,
+            schedule_id=schedule_id,
+            campaign_id=campaign_id,
+            provider_type=provider_type,
+            search=search,
+            sort_by=sort_by,
+            sort_direction=sort_direction,
+            request_options=request_options,
+        )
+
+    async def create_webrtc_call(
+        self,
+        *,
+        flow_id: str,
+        metadata: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> CreateWebRtcCallResponse:
+        """
+        Starts a browser call against the published version of a flow and
+        assigns an agent to it. Send the SDP offer next with
+        `POST /api/v1/calls/webrtc/{callId}/offer`. To try unpublished changes,
+        use `POST /api/v1/calls/webrtc/test`. The call is billed like any other
+        call and needs a positive balance.
+
+        Parameters
+        ----------
+        flow_id : str
+            Flow ID to use for the AI conversation
+
+        metadata : typing.Optional[typing.Dict[str, typing.Any]]
+            Additional metadata to attach to the call. Key names the platform
+            reserves for its own use are dropped.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreateWebRtcCallResponse
+            WebRTC call created
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import AsyncTalkif
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.calls.create_webrtc_call(
+                flow_id="550e8400-e29b-41d4-a716-446655440000",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.create_webrtc_call(
+            flow_id=flow_id, metadata=metadata, request_options=request_options
+        )
+        return _response.data
+
+    async def get_webrtc_ice_servers(
+        self, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> IceServersResponse:
+        """
+        Returns STUN/TURN servers with short-lived credentials issued for this
+        request. Fetch them before creating the peer connection and fetch new ones
+        for each call; they stop working after `ttl` seconds.
+
+        Parameters
+        ----------
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        IceServersResponse
+            ICE servers with short-lived credentials
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import AsyncTalkif
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.calls.get_webrtc_ice_servers()
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get_webrtc_ice_servers(request_options=request_options)
+        return _response.data
+
+    async def create_webrtc_test_call(
+        self,
+        *,
+        definition: FlowDefinition,
+        flow_id: str,
+        metadata: typing.Optional[typing.Dict[str, typing.Any]] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> CreateWebRtcCallResponse:
+        """
+        Starts a browser call that runs the flow definition sent in the request
+        instead of the published version, so changes can be tried before
+        publishing. The definition is validated first. The call is recorded with
+        version `draft` and billed like any other call.
+
+        Parameters
+        ----------
+        definition : FlowDefinition
+            Flow definition to run instead of the published version
+
+        flow_id : str
+            Flow ID to test with a draft definition
+
+        metadata : typing.Optional[typing.Dict[str, typing.Any]]
+            Additional metadata to attach to the call. Key names the platform
+            reserves for its own use are dropped.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreateWebRtcCallResponse
+            WebRTC test call created
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import (
+            AgentDefinition,
+            AsyncTalkif,
+            FlowDefinition,
+            ServiceDefinition,
+        )
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.calls.create_webrtc_test_call(
+                definition=FlowDefinition(
+                    initial_node="main_agent_1",
+                    nodes={
+                        "key": AgentDefinition(
+                            name="Appointment Reminder",
+                            type="main_agent",
+                        )
+                    },
+                    services=ServiceDefinition(),
+                ),
+                flow_id="550e8400-e29b-41d4-a716-446655440000",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.create_webrtc_test_call(
+            definition=definition, flow_id=flow_id, metadata=metadata, request_options=request_options
+        )
+        return _response.data
+
+    async def get_webrtc_call(
+        self, call_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> CallResponse:
+        """
+        Returns the current state of a browser call.
+
+        Parameters
+        ----------
+        call_id : str
+            Call ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CallResponse
+            WebRTC call details
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import AsyncTalkif
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.calls.get_webrtc_call(
+                call_id="callId",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get_webrtc_call(call_id, request_options=request_options)
+        return _response.data
+
+    async def cancel_webrtc_call(
+        self, call_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> None:
+        """
+        Gives up a browser call before its SDP offer was sent, for example when
+        the caller leaves the call screen. The agent reserved for the call is
+        released at once and the call ends as `canceled`; an agent that never
+        connected is not billed. A call that already started is hung up, as with
+        `POST /api/v1/calls/{callId}/end`. Canceling an ended call does nothing.
+
+        Parameters
+        ----------
+        call_id : str
+            Call ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        None
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import AsyncTalkif
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.calls.cancel_webrtc_call(
+                call_id="callId",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.cancel_webrtc_call(call_id, request_options=request_options)
+        return _response.data
+
+    async def relay_webrtc_offer(
+        self,
+        call_id: str,
+        *,
+        sdp: str,
+        ice_servers: typing.Optional[typing.Sequence[IceServerEntry]] = OMIT,
+        use_smart_turn: typing.Optional[bool] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> WebRtcOfferResponse:
+        """
+        Sends the browser's SDP offer to the call's agent and returns the SDP
+        answer.
+
+        Parameters
+        ----------
+        call_id : str
+            Call ID
+
+        sdp : str
+            WebRTC SDP offer string
+
+        ice_servers : typing.Optional[typing.Sequence[IceServerEntry]]
+            Ignored; the agent uses ICE servers Talkif issues for it (accepted so older clients keep working)
+
+        use_smart_turn : typing.Optional[bool]
+            Whether to use smart TURN server selection
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        WebRtcOfferResponse
+            WebRTC offer relayed
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import AsyncTalkif
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.calls.relay_webrtc_offer(
+                call_id="callId",
+                sdp="v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\n...",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.relay_webrtc_offer(
+            call_id, sdp=sdp, ice_servers=ice_servers, use_smart_turn=use_smart_turn, request_options=request_options
         )
         return _response.data
 
@@ -741,7 +1956,8 @@ class AsyncCallsClient:
         - Re-analyze calls with updated AI model
 
         Requires the call to be in a terminal state (COMPLETED/FAILED/etc.)
-        and have a transcript available.
+        and have a transcript available. Refused while the automatic analysis of
+        the call is still running (`analysisStatus` on the call details).
 
         Parameters
         ----------
@@ -776,6 +1992,99 @@ class AsyncCallsClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.analyze_call(call_id, request_options=request_options)
+        return _response.data
+
+    async def get_call_details_full(
+        self, call_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> CallDetailsResponse:
+        """
+        Returns comprehensive call information including:
+        - Basic call data
+        - Contact info (name, phone, email, company)
+        - Flow info (name, version)
+        - Transcript (structured messages with timestamps)
+        - AI Analysis (summary, sentiment, intents, topics, action items, outcome)
+        - Cost breakdown (LLM, TTS, STT, Telephony with details)
+        - Quality metrics (MOS, jitter, latency, packet loss)
+        - Timeline events
+
+        Parameters
+        ----------
+        call_id : str
+            Call ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CallDetailsResponse
+            Full call details
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import AsyncTalkif
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.calls.get_call_details_full(
+                call_id="callId",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get_call_details_full(call_id, request_options=request_options)
+        return _response.data
+
+    async def end_active_call(
+        self, call_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> CallResponse:
+        """
+        Hangs up a live call immediately. Idempotent: a call that has already
+        ended returns its current state without error. The returned status may
+        still read as in progress for a moment; the final status follows once
+        the carrier confirms the hangup.
+
+        Parameters
+        ----------
+        call_id : str
+            Call ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CallResponse
+            The call after the hangup request
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import AsyncTalkif
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.calls.end_active_call(
+                call_id="callId",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.end_active_call(call_id, request_options=request_options)
         return _response.data
 
     async def get_call_recording(
@@ -908,4 +2217,63 @@ class AsyncCallsClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.get_call_transcript(call_id, request_options=request_options)
+        return _response.data
+
+    async def stream_call_events(self, *, request_options: typing.Optional[RequestOptions] = None) -> None:
+        """
+        Opens a WebSocket that streams live call events for the account. Send a
+        standard WebSocket upgrade request (`Connection: Upgrade`,
+        `Upgrade: websocket`) with your API key in the `Authorization` header; the
+        server answers `101 Switching Protocols`. OpenAPI cannot describe the
+        messages exchanged after the upgrade, so they are listed here.
+
+        **Client → server** (JSON text frames, `type` field):
+        - `{"type":"subscribe","call_id":"<uuid>","replay":true}` follows one call;
+          `replay` first sends the call's earlier events, once per call on a
+          connection (a repeated request subscribes without them). Omit `call_id`
+          to follow every call in the account.
+        - `{"type":"unsubscribe","call_id":"<uuid>"}` stops following a call (or the
+          account-wide stream when `call_id` is omitted).
+        - `{"type":"ping"}`: the server answers `pong`.
+
+        **Server → client**: every frame is an envelope
+        `{"v":1,"type":"<event>","call_id":"<uuid>","seq":42,"ts":1767225600000,"data":{...}}`.
+        `seq` increases by one per frame on a connection, so a gap means frames were
+        dropped. Per-call event types: `status`, `error`, `transcript`, `interim`,
+        `tts`, `tts_word`, `speech`, `turn`, `node_transition`, `recording`,
+        `voicemail`. Account-wide event types: `call.created`, `call.status`,
+        `call.ended`. Under backpressure only `interim`, `tts` and `tts_word` frames
+        may be dropped. Events of one call can arrive out of order across types;
+        do not rely on cross-type ordering.
+
+        The server pings every 25 seconds and closes an idle connection after 5
+        minutes without any inbound frame.
+
+        Parameters
+        ----------
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        None
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import AsyncTalkif
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.calls.stream_call_events()
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.stream_call_events(request_options=request_options)
         return _response.data

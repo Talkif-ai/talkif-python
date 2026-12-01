@@ -20,12 +20,12 @@ from ..errors.service_unavailable_error import ServiceUnavailableError
 from ..errors.too_many_requests_error import TooManyRequestsError
 from ..errors.unauthorized_error import UnauthorizedError
 from ..types.create_public_session_response import CreatePublicSessionResponse
-from ..types.create_web_rtc_call_response import CreateWebRtcCallResponse
 from ..types.error_response import ErrorResponse
 from ..types.ice_server_entry import IceServerEntry
 from ..types.ice_servers_response import IceServersResponse
 from ..types.public_call_status_response import PublicCallStatusResponse
-from ..types.web_rtc_offer_response import WebRtcOfferResponse
+from ..types.public_create_call_response import PublicCreateCallResponse
+from ..types.public_offer_response import PublicOfferResponse
 from pydantic import ValidationError
 
 # this is used as the default value for optional parameters
@@ -38,7 +38,7 @@ class RawPublicCallsClient:
 
     def create_call(
         self, *, request_options: typing.Optional[RequestOptions] = None
-    ) -> HttpResponse[CreateWebRtcCallResponse]:
+    ) -> HttpResponse[PublicCreateCallResponse]:
         """
         POST /api/v1/public/calls
 
@@ -49,8 +49,8 @@ class RawPublicCallsClient:
 
         Returns
         -------
-        HttpResponse[CreateWebRtcCallResponse]
-            Call created and bot assigned
+        HttpResponse[PublicCreateCallResponse]
+            Call created and agent assigned
         """
         _response = self._client_wrapper.httpx_client.request(
             "api/v1/public/calls",
@@ -60,9 +60,9 @@ class RawPublicCallsClient:
         try:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
-                    CreateWebRtcCallResponse,
+                    PublicCreateCallResponse,
                     parse_obj_as(
-                        type_=CreateWebRtcCallResponse,  # type: ignore
+                        type_=PublicCreateCallResponse,  # type: ignore
                         object_=_response.json(),
                     ),
                 )
@@ -157,6 +157,12 @@ class RawPublicCallsClient:
         self, *, request_options: typing.Optional[RequestOptions] = None
     ) -> HttpResponse[IceServersResponse]:
         """
+        The STUN and TURN servers of the session's call, with credentials valid
+        for the call's maximum duration. Every request for the same call returns
+        the same servers (with the time they have left); the create-call response
+        carries them as well. A request sent while the call is still being created
+        waits a few seconds for it. A session without a live call gets `conflict`.
+
         GET /api/v1/public/calls/ice-servers
 
         Parameters
@@ -167,7 +173,7 @@ class RawPublicCallsClient:
         Returns
         -------
         HttpResponse[IceServersResponse]
-            Short-lived ICE servers
+            ICE servers of the session's call
         """
         _response = self._client_wrapper.httpx_client.request(
             "api/v1/public/calls/ice-servers",
@@ -197,6 +203,17 @@ class RawPublicCallsClient:
                 )
             if _response.status_code == 403:
                 raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 409:
+                raise ConflictError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -555,7 +572,7 @@ class RawPublicCallsClient:
         ice_servers: typing.Optional[typing.Sequence[IceServerEntry]] = OMIT,
         use_smart_turn: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
-    ) -> HttpResponse[WebRtcOfferResponse]:
+    ) -> HttpResponse[PublicOfferResponse]:
         """
         POST /api/v1/public/calls/{callId}/offer
 
@@ -568,7 +585,7 @@ class RawPublicCallsClient:
             WebRTC SDP offer string
 
         ice_servers : typing.Optional[typing.Sequence[IceServerEntry]]
-            ICE servers to forward to the bot for WebRTC connection
+            Ignored; the agent uses ICE servers Talkif issues for it (accepted so older clients keep working)
 
         use_smart_turn : typing.Optional[bool]
             Whether to use smart TURN server selection
@@ -578,7 +595,7 @@ class RawPublicCallsClient:
 
         Returns
         -------
-        HttpResponse[WebRtcOfferResponse]
+        HttpResponse[PublicOfferResponse]
             SDP answer
         """
         _response = self._client_wrapper.httpx_client.request(
@@ -600,9 +617,9 @@ class RawPublicCallsClient:
         try:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
-                    WebRtcOfferResponse,
+                    PublicOfferResponse,
                     parse_obj_as(
-                        type_=WebRtcOfferResponse,  # type: ignore
+                        type_=PublicOfferResponse,  # type: ignore
                         object_=_response.json(),
                     ),
                 )
@@ -700,7 +717,7 @@ class AsyncRawPublicCallsClient:
 
     async def create_call(
         self, *, request_options: typing.Optional[RequestOptions] = None
-    ) -> AsyncHttpResponse[CreateWebRtcCallResponse]:
+    ) -> AsyncHttpResponse[PublicCreateCallResponse]:
         """
         POST /api/v1/public/calls
 
@@ -711,8 +728,8 @@ class AsyncRawPublicCallsClient:
 
         Returns
         -------
-        AsyncHttpResponse[CreateWebRtcCallResponse]
-            Call created and bot assigned
+        AsyncHttpResponse[PublicCreateCallResponse]
+            Call created and agent assigned
         """
         _response = await self._client_wrapper.httpx_client.request(
             "api/v1/public/calls",
@@ -722,9 +739,9 @@ class AsyncRawPublicCallsClient:
         try:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
-                    CreateWebRtcCallResponse,
+                    PublicCreateCallResponse,
                     parse_obj_as(
-                        type_=CreateWebRtcCallResponse,  # type: ignore
+                        type_=PublicCreateCallResponse,  # type: ignore
                         object_=_response.json(),
                     ),
                 )
@@ -819,6 +836,12 @@ class AsyncRawPublicCallsClient:
         self, *, request_options: typing.Optional[RequestOptions] = None
     ) -> AsyncHttpResponse[IceServersResponse]:
         """
+        The STUN and TURN servers of the session's call, with credentials valid
+        for the call's maximum duration. Every request for the same call returns
+        the same servers (with the time they have left); the create-call response
+        carries them as well. A request sent while the call is still being created
+        waits a few seconds for it. A session without a live call gets `conflict`.
+
         GET /api/v1/public/calls/ice-servers
 
         Parameters
@@ -829,7 +852,7 @@ class AsyncRawPublicCallsClient:
         Returns
         -------
         AsyncHttpResponse[IceServersResponse]
-            Short-lived ICE servers
+            ICE servers of the session's call
         """
         _response = await self._client_wrapper.httpx_client.request(
             "api/v1/public/calls/ice-servers",
@@ -859,6 +882,17 @@ class AsyncRawPublicCallsClient:
                 )
             if _response.status_code == 403:
                 raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 409:
+                raise ConflictError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -1219,7 +1253,7 @@ class AsyncRawPublicCallsClient:
         ice_servers: typing.Optional[typing.Sequence[IceServerEntry]] = OMIT,
         use_smart_turn: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
-    ) -> AsyncHttpResponse[WebRtcOfferResponse]:
+    ) -> AsyncHttpResponse[PublicOfferResponse]:
         """
         POST /api/v1/public/calls/{callId}/offer
 
@@ -1232,7 +1266,7 @@ class AsyncRawPublicCallsClient:
             WebRTC SDP offer string
 
         ice_servers : typing.Optional[typing.Sequence[IceServerEntry]]
-            ICE servers to forward to the bot for WebRTC connection
+            Ignored; the agent uses ICE servers Talkif issues for it (accepted so older clients keep working)
 
         use_smart_turn : typing.Optional[bool]
             Whether to use smart TURN server selection
@@ -1242,7 +1276,7 @@ class AsyncRawPublicCallsClient:
 
         Returns
         -------
-        AsyncHttpResponse[WebRtcOfferResponse]
+        AsyncHttpResponse[PublicOfferResponse]
             SDP answer
         """
         _response = await self._client_wrapper.httpx_client.request(
@@ -1264,9 +1298,9 @@ class AsyncRawPublicCallsClient:
         try:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
-                    WebRtcOfferResponse,
+                    PublicOfferResponse,
                     parse_obj_as(
-                        type_=WebRtcOfferResponse,  # type: ignore
+                        type_=PublicOfferResponse,  # type: ignore
                         object_=_response.json(),
                     ),
                 )

@@ -16,6 +16,9 @@ CallEndReason = typing.Union[
         "telephony_error",
         "balance_depleted",
         "reconciled",
+        "transferred",
+        "media_timeout",
+        "max_duration",
     ],
     typing.Any,
 ]

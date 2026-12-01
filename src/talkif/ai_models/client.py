@@ -28,7 +28,7 @@ class AiModelsClient:
         self, *, use_case: typing.Optional[str] = None, request_options: typing.Optional[RequestOptions] = None
     ) -> FlowProvidersResponse:
         """
-        GET /api/v1/models
+        Returns every text-to-speech, speech-to-text and language model provider with its models and their prices, optionally for one use case. Needs no sign-in.
 
         Parameters
         ----------
@@ -146,6 +146,33 @@ class AiModelsClient:
         )
         return _response.data
 
+    def list_default_tts_voices(self, *, request_options: typing.Optional[RequestOptions] = None) -> VoicesDto:
+        """
+        Returns up to 100 premade ElevenLabs voices that every account can use
+        without adding them first.
+
+        Parameters
+        ----------
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        VoicesDto
+            Default ElevenLabs TTS voices
+
+        Examples
+        --------
+        from talkif import Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        client.ai_models.list_default_tts_voices()
+        """
+        _response = self._raw_client.list_default_tts_voices(request_options=request_options)
+        return _response.data
+
 
 class AsyncAiModelsClient:
     def __init__(self, *, client_wrapper: AsyncClientWrapper):
@@ -166,7 +193,7 @@ class AsyncAiModelsClient:
         self, *, use_case: typing.Optional[str] = None, request_options: typing.Optional[RequestOptions] = None
     ) -> FlowProvidersResponse:
         """
-        GET /api/v1/models
+        Returns every text-to-speech, speech-to-text and language model provider with its models and their prices, optionally for one use case. Needs no sign-in.
 
         Parameters
         ----------
@@ -298,4 +325,39 @@ class AsyncAiModelsClient:
             page=page,
             request_options=request_options,
         )
+        return _response.data
+
+    async def list_default_tts_voices(self, *, request_options: typing.Optional[RequestOptions] = None) -> VoicesDto:
+        """
+        Returns up to 100 premade ElevenLabs voices that every account can use
+        without adding them first.
+
+        Parameters
+        ----------
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        VoicesDto
+            Default ElevenLabs TTS voices
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import AsyncTalkif
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.ai_models.list_default_tts_voices()
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.list_default_tts_voices(request_options=request_options)
         return _response.data

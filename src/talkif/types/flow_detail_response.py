@@ -8,10 +8,12 @@ import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
 from .connected_phone_summary import ConnectedPhoneSummary
+from .flow_connectors import FlowConnectors
 from .flow_definition import FlowDefinition
 from .flow_status import FlowStatus
 from .flow_version_summary import FlowVersionSummary
 from .max_call_duration_settings import MaxCallDurationSettings
+from .post_call_notifications import PostCallNotifications
 from .user_idle_settings import UserIdleSettings
 
 
@@ -64,6 +66,7 @@ class FlowDetailResponse(UniversalBaseModel):
     Phone numbers currently connected to this flow
     """
 
+    connectors: typing.Optional[FlowConnectors] = None
     created_at: typing_extensions.Annotated[
         dt.datetime,
         FieldMetadata(alias="createdAt"),
@@ -100,6 +103,15 @@ class FlowDetailResponse(UniversalBaseModel):
     Display name of the flow
     """
 
+    post_call_notifications: typing_extensions.Annotated[
+        PostCallNotifications,
+        FieldMetadata(alias="postCallNotifications"),
+        pydantic.Field(alias="postCallNotifications", description="What this flow's owners hear after a call"),
+    ]
+    """
+    What this flow's owners hear after a call
+    """
+
     published_at: typing_extensions.Annotated[
         typing.Optional[dt.datetime],
         FieldMetadata(alias="publishedAt"),
@@ -129,6 +141,18 @@ class FlowDetailResponse(UniversalBaseModel):
     tags: typing.List[str] = pydantic.Field()
     """
     User-defined tags for filtering and organization
+    """
+
+    transcribe_after_transfer: typing_extensions.Annotated[
+        bool,
+        FieldMetadata(alias="transcribeAfterTransfer"),
+        pydantic.Field(
+            alias="transcribeAfterTransfer",
+            description="Whether the rest of a transferred call is transcribed from the call recording after the agent leaves",
+        ),
+    ]
+    """
+    Whether the rest of a transferred call is transcribed from the call recording after the agent leaves
     """
 
     updated_at: typing_extensions.Annotated[

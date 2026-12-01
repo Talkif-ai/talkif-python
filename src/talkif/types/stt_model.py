@@ -36,10 +36,10 @@ class SttModel(UniversalBaseModel):
     model_id: typing_extensions.Annotated[
         str,
         FieldMetadata(alias="modelId"),
-        pydantic.Field(alias="modelId", description='Model identifier (e.g., "nova-2")'),
+        pydantic.Field(alias="modelId", description='Model identifier (e.g., "nova-3-general")'),
     ]
     """
-    Model identifier (e.g., "nova-2")
+    Model identifier (e.g., "nova-3-general")
     """
 
     name: str = pydantic.Field()

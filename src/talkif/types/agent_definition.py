@@ -8,6 +8,7 @@ from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
 from .action_definition import ActionDefinition
 from .agent_type import AgentType
+from .collect_field import CollectField
 from .function_definition import FunctionDefinition
 from .prompt_reference import PromptReference
 from .transition_definition import TransitionDefinition
@@ -30,7 +31,7 @@ class AgentDefinition(UniversalBaseModel):
         FieldMetadata(alias="agentPrompt"),
         pydantic.Field(
             alias="agentPrompt",
-            description="This agent's own instructions — THE canonical task field.\n\nIn force only while the flow sits on this agent. Static and dynamic\ncontent share this one field: text containing `{{handlebars}}` is\nresolved at call time, plain text passes through. There is no prompt\nnode, no edge, and no template indirection.\n\n`taskMessage` is accepted as a deprecated alias.",
+            description="This agent's own instructions — THE canonical task field.\n\nIn force only while the flow sits on this agent. Static and dynamic\ncontent share this one field: text containing `{{handlebars}}` is\nresolved at call time, plain text passes through. There is no prompt\nnode, no edge, and no template indirection.\n\n`taskMessage` is accepted as a deprecated alias on input and stored as\n`agentPrompt`.",
         ),
     ] = None
     """
@@ -41,7 +42,13 @@ class AgentDefinition(UniversalBaseModel):
     resolved at call time, plain text passes through. There is no prompt
     node, no edge, and no template indirection.
     
-    `taskMessage` is accepted as a deprecated alias.
+    `taskMessage` is accepted as a deprecated alias on input and stored as
+    `agentPrompt`.
+    """
+
+    collect: typing.Optional[typing.List[CollectField]] = pydantic.Field(default=None)
+    """
+    Structured data fields to fill in (max 20).
     """
 
     functions: typing.Optional[typing.List[FunctionDefinition]] = pydantic.Field(default=None)
@@ -78,7 +85,7 @@ class AgentDefinition(UniversalBaseModel):
         FieldMetadata(alias="systemPrompt"),
         pydantic.Field(
             alias="systemPrompt",
-            description="The call's system prompt — set on the entry agent only.\n\nGlobal to the call and persistent across agent transitions, so\nnon-entry agents leave this `None` and inherit it. Validation rejects\na `systemPrompt` on a non-entry agent.\n\n`roleMessage` is accepted as a deprecated alias.",
+            description="The call's system prompt — set on the entry agent only.\n\nGlobal to the call and persistent across agent transitions, so\nnon-entry agents leave this `None` and inherit it. Validation rejects\na `systemPrompt` on a non-entry agent.\n\n`roleMessage` is accepted as a deprecated alias on input and stored as\n`systemPrompt`.",
         ),
     ] = None
     """
@@ -88,7 +95,8 @@ class AgentDefinition(UniversalBaseModel):
     non-entry agents leave this `None` and inherit it. Validation rejects
     a `systemPrompt` on a non-entry agent.
     
-    `roleMessage` is accepted as a deprecated alias.
+    `roleMessage` is accepted as a deprecated alias on input and stored as
+    `systemPrompt`.
     """
 
     transitions: typing.Optional[typing.List[TransitionDefinition]] = pydantic.Field(default=None)

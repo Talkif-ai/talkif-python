@@ -57,6 +57,15 @@ class ChargeResponse(UniversalBaseModel):
     Human-readable description
     """
 
+    duration_seconds: typing_extensions.Annotated[
+        typing.Optional[int],
+        FieldMetadata(alias="durationSeconds"),
+        pydantic.Field(alias="durationSeconds", description="Length of the call in seconds, for call charges"),
+    ] = None
+    """
+    Length of the call in seconds, for call charges
+    """
+
     failure_code: typing_extensions.Annotated[
         typing.Optional[str],
         FieldMetadata(alias="failureCode"),

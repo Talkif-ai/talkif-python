@@ -1,5 +1,5 @@
 {
-  "cliVersion": "5.120.3",
+  "cliVersion": "5.216.0",
   "generatorName": "fernapi/fern-python-sdk",
   "generatorVersion": "5.30.0",
   "generatorConfig": {
@@ -9,10 +9,10 @@
     "package_name": "talkif",
     "offset_semantics": "item-index"
   },
-  "originGitCommit": "5a67c2efbc703bbcee17530109640e6a94164ce8",
+  "originGitCommit": "4cece67e9d065b90d53637c74eb0c48991b0f756",
   "originGitCommitIsDirty": false,
   "invokedBy": "ci",
-  "requestedVersion": "0.3.0",
+  "requestedVersion": "0.4.0",
   "ciProvider": "github",
-  "sdkVersion": "0.3.0"
+  "sdkVersion": "0.4.0"
 }

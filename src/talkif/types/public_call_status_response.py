@@ -11,8 +11,8 @@ from .call_status import CallStatus
 
 class PublicCallStatusResponse(UniversalBaseModel):
     """
-    Public status view of a call — deliberately a small subset (no transcript,
-    no cost, no internal fields).
+    The status of a call started from a public session: its ID, current status
+    and, once known, its duration.
     """
 
     call_id: typing_extensions.Annotated[

@@ -15,10 +15,8 @@ from .phone_number_status import PhoneNumberStatus
 
 class PhoneNumberResponse(UniversalBaseModel):
     """
-    Phone number response for API
-
-    Note: `voice_url` and `sms_url` are internal system URLs and not exposed to users
-    They are auto-generated when connecting flows and point to internal webhook endpoints
+    A phone number in your account: its status, capabilities, billing and the
+    flow connected to it.
     """
 
     account_id: typing_extensions.Annotated[

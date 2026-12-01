@@ -36,10 +36,10 @@ class TtsModel(UniversalBaseModel):
     model_id: typing_extensions.Annotated[
         str,
         FieldMetadata(alias="modelId"),
-        pydantic.Field(alias="modelId", description='Model identifier (e.g., "eleven_turbo_v2_5")'),
+        pydantic.Field(alias="modelId", description='Model identifier (e.g., "eleven_v4_turbo")'),
     ]
     """
-    Model identifier (e.g., "eleven_turbo_v2_5")
+    Model identifier (e.g., "eleven_v4_turbo")
     """
 
     name: str = pydantic.Field()

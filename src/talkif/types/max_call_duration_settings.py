@@ -12,13 +12,15 @@ class MaxCallDurationSettings(UniversalBaseModel):
     """
     Hard call-duration cap settings for a flow.
 
-    Omitting this block leaves the cap OFF. Sending it fully replaces the
+    Without a cap of its own (block omitted or `enabled: false`), a call
+    still ends after 60 minutes. Sending the block fully replaces the
     flow's cap config.
     """
 
     enabled: bool = pydantic.Field()
     """
-    Whether the hard cap is enabled.
+    Whether the flow sets its own cap. When `false`, calls end after 60
+    minutes.
     """
 
     end_message: typing_extensions.Annotated[

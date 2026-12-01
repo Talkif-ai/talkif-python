@@ -4,15 +4,18 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
-from .role_definition import RoleDefinition
+from .phone_number_country import PhoneNumberCountry
 
 
-class RolesResponse(UniversalBaseModel):
+class AvailableCountriesResponse(UniversalBaseModel):
     """
-    The built-in roles, highest first.
+    Countries where phone numbers can be bought.
     """
 
-    roles: typing.List[RoleDefinition]
+    countries: typing.List[PhoneNumberCountry] = pydantic.Field()
+    """
+    One entry per country.
+    """
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

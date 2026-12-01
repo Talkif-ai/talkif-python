@@ -3,46 +3,33 @@
 import typing
 
 import pydantic
-import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
-from ..core.serialization import FieldMetadata
+from .phone_number_type_price import PhoneNumberTypePrice
 
 
 class PhoneNumberPricing(UniversalBaseModel):
     """
-    Phone number pricing information
+    Monthly phone number prices for one country, one entry per number type.
     """
 
-    country_code: typing_extensions.Annotated[
-        str, FieldMetadata(alias="countryCode"), pydantic.Field(alias="countryCode", description="ISO country code")
-    ]
+    country: str = pydantic.Field()
     """
-    ISO country code
+    Country name in English.
     """
 
-    country_name: typing_extensions.Annotated[
-        str, FieldMetadata(alias="countryName"), pydantic.Field(alias="countryName", description="Full country name")
-    ]
+    iso_country: str = pydantic.Field()
     """
-    Full country name
+    ISO 3166-1 alpha-2 country code.
     """
 
-    price_per_month: typing_extensions.Annotated[
-        str,
-        FieldMetadata(alias="pricePerMonth"),
-        pydantic.Field(alias="pricePerMonth", description="Monthly recurring price as a decimal string"),
-    ]
+    phone_number_prices: typing.List[PhoneNumberTypePrice] = pydantic.Field()
     """
-    Monthly recurring price as a decimal string
+    Price per number type (for example `local`, `toll free`, `mobile`).
     """
 
-    price_unit: typing_extensions.Annotated[
-        str,
-        FieldMetadata(alias="priceUnit"),
-        pydantic.Field(alias="priceUnit", description="Currency code for the price"),
-    ]
+    price_unit: str = pydantic.Field()
     """
-    Currency code for the price
+    ISO 4217 currency code the prices are quoted in.
     """
 
     if IS_PYDANTIC_V2:

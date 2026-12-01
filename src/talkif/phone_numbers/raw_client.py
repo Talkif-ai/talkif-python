@@ -18,11 +18,14 @@ from ..errors.not_found_error import NotFoundError
 from ..errors.payment_required_error import PaymentRequiredError
 from ..errors.too_many_requests_error import TooManyRequestsError
 from ..errors.unauthorized_error import UnauthorizedError
+from ..errors.unprocessable_entity_error import UnprocessableEntityError
+from ..types.available_countries_response import AvailableCountriesResponse
 from ..types.available_numbers_response import AvailableNumbersResponse
 from ..types.error_response import ErrorResponse
 from ..types.phone_number_list_response import PhoneNumberListResponse
 from ..types.phone_number_pricing import PhoneNumberPricing
 from ..types.phone_number_response import PhoneNumberResponse
+from ..types.phone_number_usage import PhoneNumberUsage
 from pydantic import ValidationError
 
 # this is used as the default value for optional parameters
@@ -61,6 +64,105 @@ class RawPhoneNumbersClient:
         """
         _response = self._client_wrapper.httpx_client.request(
             "api/v1/phone/numbers",
+            method="GET",
+            params={
+                "limit": limit,
+                "offset": offset,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    PhoneNumberListResponse,
+                    parse_obj_as(
+                        type_=PhoneNumberListResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def get_owned_numbers(
+        self,
+        *,
+        limit: typing.Optional[int] = None,
+        offset: typing.Optional[int] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[PhoneNumberListResponse]:
+        """
+        Returns the account's active and pending phone numbers (released numbers
+        are excluded), with their connected flows.
+
+        Parameters
+        ----------
+        limit : typing.Optional[int]
+            Max items to return
+
+        offset : typing.Optional[int]
+            Items to skip
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[PhoneNumberListResponse]
+            List of owned phone numbers
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            "api/v1/phone/numbers/owned",
             method="GET",
             params={
                 "limit": limit,
@@ -322,6 +424,17 @@ class RawPhoneNumbersClient:
                         ),
                     ),
                 )
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 429:
                 raise TooManyRequestsError(
                     headers=dict(_response.headers),
@@ -355,10 +468,8 @@ class RawPhoneNumbersClient:
 
     def list_available_countries(
         self, *, provider_id: str, request_options: typing.Optional[RequestOptions] = None
-    ) -> HttpResponse[None]:
+    ) -> HttpResponse[AvailableCountriesResponse]:
         """
-        GET /api/v1/phone/numbers/twilio/available-countries
-
         Parameters
         ----------
         provider_id : str
@@ -369,7 +480,8 @@ class RawPhoneNumbersClient:
 
         Returns
         -------
-        HttpResponse[None]
+        HttpResponse[AvailableCountriesResponse]
+            Countries where numbers can be bought
         """
         _response = self._client_wrapper.httpx_client.request(
             "api/v1/phone/numbers/twilio/available-countries",
@@ -381,7 +493,14 @@ class RawPhoneNumbersClient:
         )
         try:
             if 200 <= _response.status_code < 300:
-                return HttpResponse(response=_response, data=None)
+                _data = typing.cast(
+                    AvailableCountriesResponse,
+                    parse_obj_as(
+                        type_=AvailableCountriesResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
             if _response.status_code == 401:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
@@ -439,8 +558,6 @@ class RawPhoneNumbersClient:
         self, *, provider_id: str, country_code: str, request_options: typing.Optional[RequestOptions] = None
     ) -> HttpResponse[PhoneNumberPricing]:
         """
-        GET /api/v1/phone/numbers/twilio/pricing
-
         Parameters
         ----------
         provider_id : str
@@ -455,7 +572,7 @@ class RawPhoneNumbersClient:
         Returns
         -------
         HttpResponse[PhoneNumberPricing]
-            Pricing information
+            Monthly prices for the country, one entry per number type
         """
         _response = self._client_wrapper.httpx_client.request(
             "api/v1/phone/numbers/twilio/pricing",
@@ -538,6 +655,15 @@ class RawPhoneNumbersClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[PhoneNumberResponse]:
         """
+        An account can hold a limited number of rented phone numbers
+        (`phone_number_limit_reached`, higher once the account has made a payment)
+        and buy only a few per 24 hours (`phone_purchase_rate_limited`). Trial and
+        other free credit pays for numbers only after the first payment, except one
+        number in a plan's free first month.
+
+        Buying needs the account owner signed in to the dashboard: an API key gets
+        `api_key_not_allowed`.
+
         POST /api/v1/phone/numbers/twilio/purchase
 
         Parameters
@@ -954,6 +1080,119 @@ class RawPhoneNumbersClient:
                         ),
                     ),
                 )
+            if _response.status_code == 409:
+                raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def get_phone_number_usage(
+        self, id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[PhoneNumberUsage]:
+        """
+        Returns the flow that answers inbound calls to the number, the Meta lead
+        form mappings that use it as caller ID, and the unfinished campaigns and
+        call schedules that dial from it. `canRelease` is `false` while a Meta lead
+        form mapping uses the number: delete those mappings or point them at another
+        number before releasing it.
+
+        Parameters
+        ----------
+        id : str
+            Phone number ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[PhoneNumberUsage]
+            What uses the phone number
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"api/v1/phone/numbers/{encode_path_param(id)}/usage",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    PhoneNumberUsage,
+                    parse_obj_as(
+                        type_=PhoneNumberUsage,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 429:
                 raise TooManyRequestsError(
                     headers=dict(_response.headers),
@@ -1303,6 +1542,105 @@ class AsyncRawPhoneNumbersClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    async def get_owned_numbers(
+        self,
+        *,
+        limit: typing.Optional[int] = None,
+        offset: typing.Optional[int] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[PhoneNumberListResponse]:
+        """
+        Returns the account's active and pending phone numbers (released numbers
+        are excluded), with their connected flows.
+
+        Parameters
+        ----------
+        limit : typing.Optional[int]
+            Max items to return
+
+        offset : typing.Optional[int]
+            Items to skip
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[PhoneNumberListResponse]
+            List of owned phone numbers
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            "api/v1/phone/numbers/owned",
+            method="GET",
+            params={
+                "limit": limit,
+                "offset": offset,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    PhoneNumberListResponse,
+                    parse_obj_as(
+                        type_=PhoneNumberListResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     async def list_available_numbers(
         self,
         *,
@@ -1494,6 +1832,17 @@ class AsyncRawPhoneNumbersClient:
                         ),
                     ),
                 )
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 429:
                 raise TooManyRequestsError(
                     headers=dict(_response.headers),
@@ -1527,10 +1876,8 @@ class AsyncRawPhoneNumbersClient:
 
     async def list_available_countries(
         self, *, provider_id: str, request_options: typing.Optional[RequestOptions] = None
-    ) -> AsyncHttpResponse[None]:
+    ) -> AsyncHttpResponse[AvailableCountriesResponse]:
         """
-        GET /api/v1/phone/numbers/twilio/available-countries
-
         Parameters
         ----------
         provider_id : str
@@ -1541,7 +1888,8 @@ class AsyncRawPhoneNumbersClient:
 
         Returns
         -------
-        AsyncHttpResponse[None]
+        AsyncHttpResponse[AvailableCountriesResponse]
+            Countries where numbers can be bought
         """
         _response = await self._client_wrapper.httpx_client.request(
             "api/v1/phone/numbers/twilio/available-countries",
@@ -1553,7 +1901,14 @@ class AsyncRawPhoneNumbersClient:
         )
         try:
             if 200 <= _response.status_code < 300:
-                return AsyncHttpResponse(response=_response, data=None)
+                _data = typing.cast(
+                    AvailableCountriesResponse,
+                    parse_obj_as(
+                        type_=AvailableCountriesResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
             if _response.status_code == 401:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
@@ -1611,8 +1966,6 @@ class AsyncRawPhoneNumbersClient:
         self, *, provider_id: str, country_code: str, request_options: typing.Optional[RequestOptions] = None
     ) -> AsyncHttpResponse[PhoneNumberPricing]:
         """
-        GET /api/v1/phone/numbers/twilio/pricing
-
         Parameters
         ----------
         provider_id : str
@@ -1627,7 +1980,7 @@ class AsyncRawPhoneNumbersClient:
         Returns
         -------
         AsyncHttpResponse[PhoneNumberPricing]
-            Pricing information
+            Monthly prices for the country, one entry per number type
         """
         _response = await self._client_wrapper.httpx_client.request(
             "api/v1/phone/numbers/twilio/pricing",
@@ -1710,6 +2063,15 @@ class AsyncRawPhoneNumbersClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[PhoneNumberResponse]:
         """
+        An account can hold a limited number of rented phone numbers
+        (`phone_number_limit_reached`, higher once the account has made a payment)
+        and buy only a few per 24 hours (`phone_purchase_rate_limited`). Trial and
+        other free credit pays for numbers only after the first payment, except one
+        number in a plan's free first month.
+
+        Buying needs the account owner signed in to the dashboard: an API key gets
+        `api_key_not_allowed`.
+
         POST /api/v1/phone/numbers/twilio/purchase
 
         Parameters
@@ -2093,6 +2455,119 @@ class AsyncRawPhoneNumbersClient:
         try:
             if 200 <= _response.status_code < 300:
                 return AsyncHttpResponse(response=_response, data=None)
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 409:
+                raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def get_phone_number_usage(
+        self, id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[PhoneNumberUsage]:
+        """
+        Returns the flow that answers inbound calls to the number, the Meta lead
+        form mappings that use it as caller ID, and the unfinished campaigns and
+        call schedules that dial from it. `canRelease` is `false` while a Meta lead
+        form mapping uses the number: delete those mappings or point them at another
+        number before releasing it.
+
+        Parameters
+        ----------
+        id : str
+            Phone number ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[PhoneNumberUsage]
+            What uses the phone number
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"api/v1/phone/numbers/{encode_path_param(id)}/usage",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    PhoneNumberUsage,
+                    parse_obj_as(
+                        type_=PhoneNumberUsage,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
             if _response.status_code == 401:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),

@@ -7,6 +7,7 @@ import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
 from .call_status import CallStatus
+from .ice_server_entry import IceServerEntry
 
 
 class CreateWebRtcCallResponse(UniversalBaseModel):
@@ -17,10 +18,12 @@ class CreateWebRtcCallResponse(UniversalBaseModel):
     bot_id: typing_extensions.Annotated[
         typing.Optional[str],
         FieldMetadata(alias="botId"),
-        pydantic.Field(alias="botId", description="Assigned bot ID (null if bot assignment failed non-fatally)"),
+        pydantic.Field(
+            alias="botId", description="Identifier of the agent instance serving the call, if one is assigned yet"
+        ),
     ] = None
     """
-    Assigned bot ID (null if bot assignment failed non-fatally)
+    Identifier of the agent instance serving the call, if one is assigned yet
     """
 
     call_id: typing_extensions.Annotated[
@@ -37,6 +40,34 @@ class CreateWebRtcCallResponse(UniversalBaseModel):
     ]
     """
     Flow ID used for the AI conversation
+    """
+
+    ice_servers: typing_extensions.Annotated[
+        typing.Optional[typing.List[IceServerEntry]],
+        FieldMetadata(alias="iceServers"),
+        pydantic.Field(
+            alias="iceServers",
+            description="Not set on this endpoint: fetch the call's ICE servers from the ICE\nservers endpoint.",
+        ),
+    ] = None
+    """
+    Not set on this endpoint: fetch the call's ICE servers from the ICE
+    servers endpoint.
+    """
+
+    offer_deadline_at: typing_extensions.Annotated[
+        typing.Optional[str],
+        FieldMetadata(alias="offerDeadlineAt"),
+        pydantic.Field(
+            alias="offerDeadlineAt",
+            description="The agent waits for your SDP offer until this time (RFC 3339), then\nreleases itself and the call can no longer start. Send the offer well\nbefore it: connecting still takes a few seconds after the offer.\nAbsent when no agent is assigned or the agent did not report its window.",
+        ),
+    ] = None
+    """
+    The agent waits for your SDP offer until this time (RFC 3339), then
+    releases itself and the call can no longer start. Send the offer well
+    before it: connecting still takes a few seconds after the offer.
+    Absent when no agent is assigned or the agent did not report its window.
     """
 
     status: CallStatus = pydantic.Field()

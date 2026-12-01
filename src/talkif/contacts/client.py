@@ -11,9 +11,11 @@ from ..types.contact import Contact
 from ..types.contact_address import ContactAddress
 from ..types.contact_list_response import ContactListResponse
 from ..types.contact_search_response import ContactSearchResponse
+from ..types.contact_sort_field import ContactSortField
 from ..types.duplicate_strategy import DuplicateStrategy
 from ..types.import_format import ImportFormat
 from ..types.import_result import ImportResult
+from ..types.sort_direction import SortDirection
 from ..types.tags_list_response import TagsListResponse
 from .raw_client import AsyncRawContactsClient, RawContactsClient
 
@@ -47,6 +49,10 @@ class ContactsClient:
         tag_mode: typing.Optional[str] = None,
         company: typing.Optional[str] = None,
         include_deleted: typing.Optional[bool] = None,
+        sort_by: typing.Optional[ContactSortField] = None,
+        sort_direction: typing.Optional[SortDirection] = None,
+        last_contacted_after: typing.Optional[str] = None,
+        last_contacted_before: typing.Optional[str] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SyncPager[Contact, ContactListResponse]:
         """
@@ -75,6 +81,18 @@ class ContactsClient:
 
         include_deleted : typing.Optional[bool]
             Include soft-deleted contacts
+
+        sort_by : typing.Optional[ContactSortField]
+            Field to sort by: name, createdAt (default) or lastContactedAt
+
+        sort_direction : typing.Optional[SortDirection]
+            Sort direction: asc or desc (default desc)
+
+        last_contacted_after : typing.Optional[str]
+            Only contacts last called at or after this time (ISO 8601); never-called contacts are excluded
+
+        last_contacted_before : typing.Optional[str]
+            Only contacts last called at or before this time (ISO 8601); never-called contacts are excluded
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -107,6 +125,10 @@ class ContactsClient:
             tag_mode=tag_mode,
             company=company,
             include_deleted=include_deleted,
+            sort_by=sort_by,
+            sort_direction=sort_direction,
+            last_contacted_after=last_contacted_after,
+            last_contacted_before=last_contacted_before,
             request_options=request_options,
         )
 
@@ -279,6 +301,68 @@ class ContactsClient:
         )
         """
         _response = self._raw_client.import_contacts(
+            file_content=file_content,
+            format=format,
+            confirmed=confirmed,
+            default_country_code=default_country_code,
+            duplicate_strategy=duplicate_strategy,
+            request_options=request_options,
+        )
+        return _response.data
+
+    def preview_import(
+        self,
+        *,
+        file_content: str,
+        format: ImportFormat,
+        confirmed: typing.Optional[bool] = OMIT,
+        default_country_code: typing.Optional[str] = OMIT,
+        duplicate_strategy: typing.Optional[DuplicateStrategy] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ImportResult:
+        """
+        Parses and validates an import exactly like `POST /api/v1/contacts/import`
+        and reports what would be created, updated or skipped, without saving
+        anything.
+
+        Parameters
+        ----------
+        file_content : str
+            Base64-encoded file content (VCF, CSV, or JSON)
+
+        format : ImportFormat
+            File format of the encoded content
+
+        confirmed : typing.Optional[bool]
+            Set to true to execute the import; false returns a dry-run preview
+
+        default_country_code : typing.Optional[str]
+            Default country code for phone numbers without + prefix
+
+        duplicate_strategy : typing.Optional[DuplicateStrategy]
+            How to handle contacts whose phone number already exists (default: skip)
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ImportResult
+            Import preview result
+
+        Examples
+        --------
+        from talkif import Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        client.contacts.preview_import(
+            file_content="Sm9obiBEb2UsKzE1NTUxMjM0NTY3",
+            format="vcf",
+        )
+        """
+        _response = self._raw_client.preview_import(
             file_content=file_content,
             format=format,
             confirmed=confirmed,
@@ -670,6 +754,10 @@ class AsyncContactsClient:
         tag_mode: typing.Optional[str] = None,
         company: typing.Optional[str] = None,
         include_deleted: typing.Optional[bool] = None,
+        sort_by: typing.Optional[ContactSortField] = None,
+        sort_direction: typing.Optional[SortDirection] = None,
+        last_contacted_after: typing.Optional[str] = None,
+        last_contacted_before: typing.Optional[str] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncPager[Contact, ContactListResponse]:
         """
@@ -698,6 +786,18 @@ class AsyncContactsClient:
 
         include_deleted : typing.Optional[bool]
             Include soft-deleted contacts
+
+        sort_by : typing.Optional[ContactSortField]
+            Field to sort by: name, createdAt (default) or lastContactedAt
+
+        sort_direction : typing.Optional[SortDirection]
+            Sort direction: asc or desc (default desc)
+
+        last_contacted_after : typing.Optional[str]
+            Only contacts last called at or after this time (ISO 8601); never-called contacts are excluded
+
+        last_contacted_before : typing.Optional[str]
+            Only contacts last called at or before this time (ISO 8601); never-called contacts are excluded
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -739,6 +839,10 @@ class AsyncContactsClient:
             tag_mode=tag_mode,
             company=company,
             include_deleted=include_deleted,
+            sort_by=sort_by,
+            sort_direction=sort_direction,
+            last_contacted_after=last_contacted_after,
+            last_contacted_before=last_contacted_before,
             request_options=request_options,
         )
 
@@ -935,6 +1039,76 @@ class AsyncContactsClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.import_contacts(
+            file_content=file_content,
+            format=format,
+            confirmed=confirmed,
+            default_country_code=default_country_code,
+            duplicate_strategy=duplicate_strategy,
+            request_options=request_options,
+        )
+        return _response.data
+
+    async def preview_import(
+        self,
+        *,
+        file_content: str,
+        format: ImportFormat,
+        confirmed: typing.Optional[bool] = OMIT,
+        default_country_code: typing.Optional[str] = OMIT,
+        duplicate_strategy: typing.Optional[DuplicateStrategy] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ImportResult:
+        """
+        Parses and validates an import exactly like `POST /api/v1/contacts/import`
+        and reports what would be created, updated or skipped, without saving
+        anything.
+
+        Parameters
+        ----------
+        file_content : str
+            Base64-encoded file content (VCF, CSV, or JSON)
+
+        format : ImportFormat
+            File format of the encoded content
+
+        confirmed : typing.Optional[bool]
+            Set to true to execute the import; false returns a dry-run preview
+
+        default_country_code : typing.Optional[str]
+            Default country code for phone numbers without + prefix
+
+        duplicate_strategy : typing.Optional[DuplicateStrategy]
+            How to handle contacts whose phone number already exists (default: skip)
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ImportResult
+            Import preview result
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import AsyncTalkif
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.contacts.preview_import(
+                file_content="Sm9obiBEb2UsKzE1NTUxMjM0NTY3",
+                format="vcf",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.preview_import(
             file_content=file_content,
             format=format,
             confirmed=confirmed,

@@ -10,7 +10,6 @@ from .core.logging import LogConfig, Logger
 from .environment import TalkifEnvironment
 
 if typing.TYPE_CHECKING:
-    from .accounts.client import AccountsClient, AsyncAccountsClient
     from .ai_models.client import AiModelsClient, AsyncAiModelsClient
     from .analytics.client import AnalyticsClient, AsyncAnalyticsClient
     from .billing.client import AsyncBillingClient, BillingClient
@@ -124,7 +123,6 @@ class Talkif:
         self._flow_templates: typing.Optional[FlowTemplatesClient] = None
         self._flows: typing.Optional[FlowsClient] = None
         self._ai_models: typing.Optional[AiModelsClient] = None
-        self._accounts: typing.Optional[AccountsClient] = None
         self._phone_numbers: typing.Optional[PhoneNumbersClient] = None
         self._phone_providers: typing.Optional[PhoneProvidersClient] = None
         self._public_calls: typing.Optional[PublicCallsClient] = None
@@ -218,14 +216,6 @@ class Talkif:
 
             self._ai_models = AiModelsClient(client_wrapper=self._client_wrapper)
         return self._ai_models
-
-    @property
-    def accounts(self):
-        if self._accounts is None:
-            from .accounts.client import AccountsClient  # noqa: E402
-
-            self._accounts = AccountsClient(client_wrapper=self._client_wrapper)
-        return self._accounts
 
     @property
     def phone_numbers(self):
@@ -384,7 +374,6 @@ class AsyncTalkif:
         self._flow_templates: typing.Optional[AsyncFlowTemplatesClient] = None
         self._flows: typing.Optional[AsyncFlowsClient] = None
         self._ai_models: typing.Optional[AsyncAiModelsClient] = None
-        self._accounts: typing.Optional[AsyncAccountsClient] = None
         self._phone_numbers: typing.Optional[AsyncPhoneNumbersClient] = None
         self._phone_providers: typing.Optional[AsyncPhoneProvidersClient] = None
         self._public_calls: typing.Optional[AsyncPublicCallsClient] = None
@@ -478,14 +467,6 @@ class AsyncTalkif:
 
             self._ai_models = AsyncAiModelsClient(client_wrapper=self._client_wrapper)
         return self._ai_models
-
-    @property
-    def accounts(self):
-        if self._accounts is None:
-            from .accounts.client import AsyncAccountsClient  # noqa: E402
-
-            self._accounts = AsyncAccountsClient(client_wrapper=self._client_wrapper)
-        return self._accounts
 
     @property
     def phone_numbers(self):

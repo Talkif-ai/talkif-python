@@ -6,6 +6,7 @@ from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
 from ..types.flow_template import FlowTemplate
 from ..types.flow_template_list_response import FlowTemplateListResponse
+from ..types.template_deleted_response import TemplateDeletedResponse
 from .raw_client import AsyncRawFlowTemplatesClient, RawFlowTemplatesClient
 
 # this is used as the default value for optional parameters
@@ -36,7 +37,7 @@ class FlowTemplatesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> FlowTemplateListResponse:
         """
-        GET /api/v1/flow-templates
+        Returns the ready-made voice agent templates every account can start from, in display order, a page at a time: name, slug, description, category, tags and the flow definition. Needs no sign-in.
 
         Parameters
         ----------
@@ -71,12 +72,88 @@ class FlowTemplatesClient:
         )
         return _response.data
 
+    def list_account_templates(
+        self,
+        *,
+        category: typing.Optional[str] = None,
+        limit: typing.Optional[int] = None,
+        offset: typing.Optional[int] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> FlowTemplateListResponse:
+        """
+        Returns the templates saved in this account (system templates are listed
+        by `GET /api/v1/flow-templates`).
+
+        Parameters
+        ----------
+        category : typing.Optional[str]
+            Filter by category
+
+        limit : typing.Optional[int]
+            Page size
+
+        offset : typing.Optional[int]
+            Page offset
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        FlowTemplateListResponse
+            Paginated list of account-specific flow templates
+
+        Examples
+        --------
+        from talkif import Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        client.flow_templates.list_account_templates()
+        """
+        _response = self._raw_client.list_account_templates(
+            category=category, limit=limit, offset=offset, request_options=request_options
+        )
+        return _response.data
+
+    def delete_account_template(
+        self, template_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> TemplateDeletedResponse:
+        """
+        Deletes a template saved in this account. Flows created from it are not
+        affected.
+
+        Parameters
+        ----------
+        template_id : str
+            Template ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        TemplateDeletedResponse
+            Template deleted
+
+        Examples
+        --------
+        from talkif import Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        client.flow_templates.delete_account_template(
+            template_id="templateId",
+        )
+        """
+        _response = self._raw_client.delete_account_template(template_id, request_options=request_options)
+        return _response.data
+
     def get_flow_template(self, slug: str, *, request_options: typing.Optional[RequestOptions] = None) -> FlowTemplate:
         """
-        GET /api/v1/flow-templates/:slug
-
-        Note: This is a public endpoint that doesn't require auth, but if the user is logged in,
-        they can also see their account-specific templates
+        Returns one ready-made voice agent template by its slug, with its flow definition. Needs no sign-in.
 
         Parameters
         ----------
@@ -155,6 +232,72 @@ class FlowTemplatesClient:
         )
         return _response.data
 
+    def save_flow_as_template(
+        self,
+        flow_id: str,
+        *,
+        category: str,
+        name: str,
+        description: typing.Optional[str] = OMIT,
+        icon: typing.Optional[str] = OMIT,
+        tags: typing.Optional[typing.Sequence[str]] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> FlowTemplate:
+        """
+        Saves the flow's current definition as a template private to this account.
+
+        Parameters
+        ----------
+        flow_id : str
+            Flow ID
+
+        category : str
+            Template category
+
+        name : str
+            Template name
+
+        description : typing.Optional[str]
+            Brief description of the template
+
+        icon : typing.Optional[str]
+            Icon identifier or emoji for display
+
+        tags : typing.Optional[typing.Sequence[str]]
+            Searchable tags for the template
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        FlowTemplate
+            Flow saved as template
+
+        Examples
+        --------
+        from talkif import Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        client.flow_templates.save_flow_as_template(
+            flow_id="flowId",
+            category="support",
+            name="My Custom Support Flow",
+        )
+        """
+        _response = self._raw_client.save_flow_as_template(
+            flow_id,
+            category=category,
+            name=name,
+            description=description,
+            icon=icon,
+            tags=tags,
+            request_options=request_options,
+        )
+        return _response.data
+
 
 class AsyncFlowTemplatesClient:
     def __init__(self, *, client_wrapper: AsyncClientWrapper):
@@ -180,7 +323,7 @@ class AsyncFlowTemplatesClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> FlowTemplateListResponse:
         """
-        GET /api/v1/flow-templates
+        Returns the ready-made voice agent templates every account can start from, in display order, a page at a time: name, slug, description, category, tags and the flow definition. Needs no sign-in.
 
         Parameters
         ----------
@@ -223,14 +366,106 @@ class AsyncFlowTemplatesClient:
         )
         return _response.data
 
+    async def list_account_templates(
+        self,
+        *,
+        category: typing.Optional[str] = None,
+        limit: typing.Optional[int] = None,
+        offset: typing.Optional[int] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> FlowTemplateListResponse:
+        """
+        Returns the templates saved in this account (system templates are listed
+        by `GET /api/v1/flow-templates`).
+
+        Parameters
+        ----------
+        category : typing.Optional[str]
+            Filter by category
+
+        limit : typing.Optional[int]
+            Page size
+
+        offset : typing.Optional[int]
+            Page offset
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        FlowTemplateListResponse
+            Paginated list of account-specific flow templates
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import AsyncTalkif
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.flow_templates.list_account_templates()
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.list_account_templates(
+            category=category, limit=limit, offset=offset, request_options=request_options
+        )
+        return _response.data
+
+    async def delete_account_template(
+        self, template_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> TemplateDeletedResponse:
+        """
+        Deletes a template saved in this account. Flows created from it are not
+        affected.
+
+        Parameters
+        ----------
+        template_id : str
+            Template ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        TemplateDeletedResponse
+            Template deleted
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import AsyncTalkif
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.flow_templates.delete_account_template(
+                template_id="templateId",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.delete_account_template(template_id, request_options=request_options)
+        return _response.data
+
     async def get_flow_template(
         self, slug: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> FlowTemplate:
         """
-        GET /api/v1/flow-templates/:slug
-
-        Note: This is a public endpoint that doesn't require auth, but if the user is logged in,
-        they can also see their account-specific templates
+        Returns one ready-made voice agent template by its slug, with its flow definition. Needs no sign-in.
 
         Parameters
         ----------
@@ -322,5 +557,79 @@ class AsyncFlowTemplatesClient:
         """
         _response = await self._raw_client.instantiate_template(
             template_slug, description=description, name=name, variables=variables, request_options=request_options
+        )
+        return _response.data
+
+    async def save_flow_as_template(
+        self,
+        flow_id: str,
+        *,
+        category: str,
+        name: str,
+        description: typing.Optional[str] = OMIT,
+        icon: typing.Optional[str] = OMIT,
+        tags: typing.Optional[typing.Sequence[str]] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> FlowTemplate:
+        """
+        Saves the flow's current definition as a template private to this account.
+
+        Parameters
+        ----------
+        flow_id : str
+            Flow ID
+
+        category : str
+            Template category
+
+        name : str
+            Template name
+
+        description : typing.Optional[str]
+            Brief description of the template
+
+        icon : typing.Optional[str]
+            Icon identifier or emoji for display
+
+        tags : typing.Optional[typing.Sequence[str]]
+            Searchable tags for the template
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        FlowTemplate
+            Flow saved as template
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import AsyncTalkif
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.flow_templates.save_flow_as_template(
+                flow_id="flowId",
+                category="support",
+                name="My Custom Support Flow",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.save_flow_as_template(
+            flow_id,
+            category=category,
+            name=name,
+            description=description,
+            icon=icon,
+            tags=tags,
+            request_options=request_options,
         )
         return _response.data

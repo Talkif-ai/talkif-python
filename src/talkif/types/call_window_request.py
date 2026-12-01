@@ -27,19 +27,26 @@ class CallWindowRequest(UniversalBaseModel):
     end_time: typing_extensions.Annotated[
         str,
         FieldMetadata(alias="endTime"),
-        pydantic.Field(alias="endTime", description="End time in HH:MM format (UTC), must be after start_time"),
+        pydantic.Field(
+            alias="endTime",
+            description="End time in HH:MM format, same time zone as `startTime`; must be after `startTime`",
+        ),
     ]
     """
-    End time in HH:MM format (UTC), must be after start_time
+    End time in HH:MM format, same time zone as `startTime`; must be after `startTime`
     """
 
     start_time: typing_extensions.Annotated[
         str,
         FieldMetadata(alias="startTime"),
-        pydantic.Field(alias="startTime", description="Start time in HH:MM format (UTC)"),
+        pydantic.Field(
+            alias="startTime",
+            description="Start time in HH:MM format, wall-clock time in each contact's local time\nzone when `respectContactTimezone` is on (the default)",
+        ),
     ]
     """
-    Start time in HH:MM format (UTC)
+    Start time in HH:MM format, wall-clock time in each contact's local time
+    zone when `respectContactTimezone` is on (the default)
     """
 
     if IS_PYDANTIC_V2:

@@ -13,6 +13,19 @@ class SttCapabilities(UniversalBaseModel):
     STT model capabilities
     """
 
+    agent_text: typing_extensions.Annotated[
+        bool,
+        FieldMetadata(alias="agentText"),
+        pydantic.Field(
+            alias="agentText",
+            description="Can take the agent's spoken replies as text (`agentText` on the flow's\nSTT service), so it recognizes names and numbers the agent said",
+        ),
+    ]
+    """
+    Can take the agent's spoken replies as text (`agentText` on the flow's
+    STT service), so it recognizes names and numbers the agent said
+    """
+
     diarization: bool = pydantic.Field()
     """
     Supports speaker diarization

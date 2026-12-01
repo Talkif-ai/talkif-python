@@ -4,10 +4,12 @@ import typing
 
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
+from ..types.available_countries_response import AvailableCountriesResponse
 from ..types.available_numbers_response import AvailableNumbersResponse
 from ..types.phone_number_list_response import PhoneNumberListResponse
 from ..types.phone_number_pricing import PhoneNumberPricing
 from ..types.phone_number_response import PhoneNumberResponse
+from ..types.phone_number_usage import PhoneNumberUsage
 from .raw_client import AsyncRawPhoneNumbersClient, RawPhoneNumbersClient
 
 # this is used as the default value for optional parameters
@@ -65,6 +67,45 @@ class PhoneNumbersClient:
         client.phone_numbers.list_phone_numbers()
         """
         _response = self._raw_client.list_phone_numbers(limit=limit, offset=offset, request_options=request_options)
+        return _response.data
+
+    def get_owned_numbers(
+        self,
+        *,
+        limit: typing.Optional[int] = None,
+        offset: typing.Optional[int] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> PhoneNumberListResponse:
+        """
+        Returns the account's active and pending phone numbers (released numbers
+        are excluded), with their connected flows.
+
+        Parameters
+        ----------
+        limit : typing.Optional[int]
+            Max items to return
+
+        offset : typing.Optional[int]
+            Items to skip
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PhoneNumberListResponse
+            List of owned phone numbers
+
+        Examples
+        --------
+        from talkif import Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        client.phone_numbers.get_owned_numbers()
+        """
+        _response = self._raw_client.get_owned_numbers(limit=limit, offset=offset, request_options=request_options)
         return _response.data
 
     def list_available_numbers(
@@ -238,10 +279,8 @@ class PhoneNumbersClient:
 
     def list_available_countries(
         self, *, provider_id: str, request_options: typing.Optional[RequestOptions] = None
-    ) -> None:
+    ) -> AvailableCountriesResponse:
         """
-        GET /api/v1/phone/numbers/twilio/available-countries
-
         Parameters
         ----------
         provider_id : str
@@ -252,7 +291,8 @@ class PhoneNumbersClient:
 
         Returns
         -------
-        None
+        AvailableCountriesResponse
+            Countries where numbers can be bought
 
         Examples
         --------
@@ -272,8 +312,6 @@ class PhoneNumbersClient:
         self, *, provider_id: str, country_code: str, request_options: typing.Optional[RequestOptions] = None
     ) -> PhoneNumberPricing:
         """
-        GET /api/v1/phone/numbers/twilio/pricing
-
         Parameters
         ----------
         provider_id : str
@@ -288,7 +326,7 @@ class PhoneNumbersClient:
         Returns
         -------
         PhoneNumberPricing
-            Pricing information
+            Monthly prices for the country, one entry per number type
 
         Examples
         --------
@@ -316,6 +354,15 @@ class PhoneNumbersClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> PhoneNumberResponse:
         """
+        An account can hold a limited number of rented phone numbers
+        (`phone_number_limit_reached`, higher once the account has made a payment)
+        and buy only a few per 24 hours (`phone_purchase_rate_limited`). Trial and
+        other free credit pays for numbers only after the first payment, except one
+        number in a plan's free first month.
+
+        Buying needs the account owner signed in to the dashboard: an API key gets
+        `api_key_not_allowed`.
+
         POST /api/v1/phone/numbers/twilio/purchase
 
         Parameters
@@ -466,6 +513,43 @@ class PhoneNumbersClient:
         _response = self._raw_client.release_phone_number(id, request_options=request_options)
         return _response.data
 
+    def get_phone_number_usage(
+        self, id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> PhoneNumberUsage:
+        """
+        Returns the flow that answers inbound calls to the number, the Meta lead
+        form mappings that use it as caller ID, and the unfinished campaigns and
+        call schedules that dial from it. `canRelease` is `false` while a Meta lead
+        form mapping uses the number: delete those mappings or point them at another
+        number before releasing it.
+
+        Parameters
+        ----------
+        id : str
+            Phone number ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PhoneNumberUsage
+            What uses the phone number
+
+        Examples
+        --------
+        from talkif import Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        client.phone_numbers.get_phone_number_usage(
+            id="id",
+        )
+        """
+        _response = self._raw_client.get_phone_number_usage(id, request_options=request_options)
+        return _response.data
+
     def connect_flow(
         self,
         phone_number_id: str,
@@ -606,6 +690,55 @@ class AsyncPhoneNumbersClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.list_phone_numbers(
+            limit=limit, offset=offset, request_options=request_options
+        )
+        return _response.data
+
+    async def get_owned_numbers(
+        self,
+        *,
+        limit: typing.Optional[int] = None,
+        offset: typing.Optional[int] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> PhoneNumberListResponse:
+        """
+        Returns the account's active and pending phone numbers (released numbers
+        are excluded), with their connected flows.
+
+        Parameters
+        ----------
+        limit : typing.Optional[int]
+            Max items to return
+
+        offset : typing.Optional[int]
+            Items to skip
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PhoneNumberListResponse
+            List of owned phone numbers
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import AsyncTalkif
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.phone_numbers.get_owned_numbers()
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get_owned_numbers(
             limit=limit, offset=offset, request_options=request_options
         )
         return _response.data
@@ -789,10 +922,8 @@ class AsyncPhoneNumbersClient:
 
     async def list_available_countries(
         self, *, provider_id: str, request_options: typing.Optional[RequestOptions] = None
-    ) -> None:
+    ) -> AvailableCountriesResponse:
         """
-        GET /api/v1/phone/numbers/twilio/available-countries
-
         Parameters
         ----------
         provider_id : str
@@ -803,7 +934,8 @@ class AsyncPhoneNumbersClient:
 
         Returns
         -------
-        None
+        AvailableCountriesResponse
+            Countries where numbers can be bought
 
         Examples
         --------
@@ -833,8 +965,6 @@ class AsyncPhoneNumbersClient:
         self, *, provider_id: str, country_code: str, request_options: typing.Optional[RequestOptions] = None
     ) -> PhoneNumberPricing:
         """
-        GET /api/v1/phone/numbers/twilio/pricing
-
         Parameters
         ----------
         provider_id : str
@@ -849,7 +979,7 @@ class AsyncPhoneNumbersClient:
         Returns
         -------
         PhoneNumberPricing
-            Pricing information
+            Monthly prices for the country, one entry per number type
 
         Examples
         --------
@@ -885,6 +1015,15 @@ class AsyncPhoneNumbersClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> PhoneNumberResponse:
         """
+        An account can hold a limited number of rented phone numbers
+        (`phone_number_limit_reached`, higher once the account has made a payment)
+        and buy only a few per 24 hours (`phone_purchase_rate_limited`). Trial and
+        other free credit pays for numbers only after the first payment, except one
+        number in a plan's free first month.
+
+        Buying needs the account owner signed in to the dashboard: an API key gets
+        `api_key_not_allowed`.
+
         POST /api/v1/phone/numbers/twilio/purchase
 
         Parameters
@@ -1065,6 +1204,51 @@ class AsyncPhoneNumbersClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.release_phone_number(id, request_options=request_options)
+        return _response.data
+
+    async def get_phone_number_usage(
+        self, id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> PhoneNumberUsage:
+        """
+        Returns the flow that answers inbound calls to the number, the Meta lead
+        form mappings that use it as caller ID, and the unfinished campaigns and
+        call schedules that dial from it. `canRelease` is `false` while a Meta lead
+        form mapping uses the number: delete those mappings or point them at another
+        number before releasing it.
+
+        Parameters
+        ----------
+        id : str
+            Phone number ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PhoneNumberUsage
+            What uses the phone number
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import AsyncTalkif
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.phone_numbers.get_phone_number_usage(
+                id="id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get_phone_number_usage(id, request_options=request_options)
         return _response.data
 
     async def connect_flow(

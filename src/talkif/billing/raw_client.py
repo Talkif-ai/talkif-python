@@ -19,6 +19,7 @@ from ..types.analytics_cost_breakdown_response import AnalyticsCostBreakdownResp
 from ..types.balance_summary_response import BalanceSummaryResponse
 from ..types.balance_transaction_list_response import BalanceTransactionListResponse
 from ..types.call_cost_breakdown_response import CallCostBreakdownResponse
+from ..types.campaign_cost_breakdown_response import CampaignCostBreakdownResponse
 from ..types.charge_detail_response import ChargeDetailResponse
 from ..types.charge_list_response import ChargeListResponse
 from ..types.charge_status import ChargeStatus
@@ -26,6 +27,7 @@ from ..types.charge_type_db import ChargeTypeDb
 from ..types.error_response import ErrorResponse
 from ..types.invoice_list_response import InvoiceListResponse
 from ..types.invoice_response import InvoiceResponse
+from ..types.phone_cost_breakdown_response import PhoneCostBreakdownResponse
 from ..types.public_pricing_response import PublicPricingResponse
 from pydantic import ValidationError
 
@@ -549,6 +551,203 @@ class RawBillingClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    def get_billing_campaign_cost_breakdown(
+        self, campaign_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[CampaignCostBreakdownResponse]:
+        """
+        Returns the total cost of a campaign's calls with a per-call summary.
+
+        Parameters
+        ----------
+        campaign_id : str
+            Campaign ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[CampaignCostBreakdownResponse]
+            Campaign cost breakdown
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"api/v1/billing/costs/campaigns/{encode_path_param(campaign_id)}",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CampaignCostBreakdownResponse,
+                    parse_obj_as(
+                        type_=CampaignCostBreakdownResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def get_phone_cost_breakdown(
+        self, phone_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[PhoneCostBreakdownResponse]:
+        """
+        Returns everything billed for a phone number: the purchase and every
+        monthly rental.
+
+        Parameters
+        ----------
+        phone_id : str
+            Phone number ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[PhoneCostBreakdownResponse]
+            Phone cost breakdown
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"api/v1/billing/costs/phones/{encode_path_param(phone_id)}",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    PhoneCostBreakdownResponse,
+                    parse_obj_as(
+                        type_=PhoneCostBreakdownResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     def list_invoices(
         self,
         *,
@@ -848,7 +1047,9 @@ class RawBillingClient:
     ) -> HttpResponse[PublicPricingResponse]:
         """
         Public endpoint — no authentication required.
-        Returns telephony rates, phone number pricing, and recording storage pricing.
+        Returns telephony rates, the platform fee, phone number and recording
+        storage pricing, account limits, and monthly plans and the launch offer
+        while they are on sale.
 
         LLM/STT/TTS pricing is served by `GET /api/v1/models/*` with richer data
         (capabilities, languages, use-case filtering).
@@ -1407,6 +1608,203 @@ class AsyncRawBillingClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    async def get_billing_campaign_cost_breakdown(
+        self, campaign_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[CampaignCostBreakdownResponse]:
+        """
+        Returns the total cost of a campaign's calls with a per-call summary.
+
+        Parameters
+        ----------
+        campaign_id : str
+            Campaign ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[CampaignCostBreakdownResponse]
+            Campaign cost breakdown
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"api/v1/billing/costs/campaigns/{encode_path_param(campaign_id)}",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CampaignCostBreakdownResponse,
+                    parse_obj_as(
+                        type_=CampaignCostBreakdownResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def get_phone_cost_breakdown(
+        self, phone_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[PhoneCostBreakdownResponse]:
+        """
+        Returns everything billed for a phone number: the purchase and every
+        monthly rental.
+
+        Parameters
+        ----------
+        phone_id : str
+            Phone number ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[PhoneCostBreakdownResponse]
+            Phone cost breakdown
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"api/v1/billing/costs/phones/{encode_path_param(phone_id)}",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    PhoneCostBreakdownResponse,
+                    parse_obj_as(
+                        type_=PhoneCostBreakdownResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     async def list_invoices(
         self,
         *,
@@ -1706,7 +2104,9 @@ class AsyncRawBillingClient:
     ) -> AsyncHttpResponse[PublicPricingResponse]:
         """
         Public endpoint — no authentication required.
-        Returns telephony rates, phone number pricing, and recording storage pricing.
+        Returns telephony rates, the platform fee, phone number and recording
+        storage pricing, account limits, and monthly plans and the launch offer
+        while they are on sale.
 
         LLM/STT/TTS pricing is served by `GET /api/v1/models/*` with richer data
         (capabilities, languages, use-case filtering).

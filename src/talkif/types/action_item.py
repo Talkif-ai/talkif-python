@@ -4,6 +4,7 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from .action_importance import ActionImportance
 
 
 class ActionItem(UniversalBaseModel):
@@ -19,6 +20,11 @@ class ActionItem(UniversalBaseModel):
     description: str = pydantic.Field()
     """
     Description of the required action
+    """
+
+    importance: typing.Optional[ActionImportance] = pydantic.Field(default=None)
+    """
+    How much it matters; calls analyzed before importance existed read as normal
     """
 
     if IS_PYDANTIC_V2:
