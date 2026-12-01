@@ -17,6 +17,7 @@ from ..types.campaign_contact_status import CampaignContactStatus
 from ..types.campaign_list_response import CampaignListResponse
 from ..types.campaign_response import CampaignResponse
 from ..types.campaign_status import CampaignStatus
+from ..types.campaign_status_counts_response import CampaignStatusCountsResponse
 from ..types.removed_response import RemovedResponse
 from .raw_client import AsyncRawCampaignsClient, RawCampaignsClient
 
@@ -187,6 +188,34 @@ class CampaignsClient:
             start_at=start_at,
             request_options=request_options,
         )
+        return _response.data
+
+    def campaign_status_counts(
+        self, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> CampaignStatusCountsResponse:
+        """
+        Returns how many of the account's campaigns are in each status.
+
+        Parameters
+        ----------
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CampaignStatusCountsResponse
+            Campaign counts per status
+
+        Examples
+        --------
+        from talkif import Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        client.campaigns.campaign_status_counts()
+        """
+        _response = self._raw_client.campaign_status_counts(request_options=request_options)
         return _response.data
 
     def get_campaign(
@@ -936,6 +965,42 @@ class AsyncCampaignsClient:
             start_at=start_at,
             request_options=request_options,
         )
+        return _response.data
+
+    async def campaign_status_counts(
+        self, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> CampaignStatusCountsResponse:
+        """
+        Returns how many of the account's campaigns are in each status.
+
+        Parameters
+        ----------
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CampaignStatusCountsResponse
+            Campaign counts per status
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import AsyncTalkif
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.campaigns.campaign_status_counts()
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.campaign_status_counts(request_options=request_options)
         return _response.data
 
     async def get_campaign(

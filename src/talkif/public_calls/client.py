@@ -5,11 +5,11 @@ import typing
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
 from ..types.create_public_session_response import CreatePublicSessionResponse
-from ..types.create_web_rtc_call_response import CreateWebRtcCallResponse
 from ..types.ice_server_entry import IceServerEntry
 from ..types.ice_servers_response import IceServersResponse
 from ..types.public_call_status_response import PublicCallStatusResponse
-from ..types.web_rtc_offer_response import WebRtcOfferResponse
+from ..types.public_create_call_response import PublicCreateCallResponse
+from ..types.public_offer_response import PublicOfferResponse
 from .raw_client import AsyncRawPublicCallsClient, RawPublicCallsClient
 
 # this is used as the default value for optional parameters
@@ -31,7 +31,7 @@ class PublicCallsClient:
         """
         return self._raw_client
 
-    def create_call(self, *, request_options: typing.Optional[RequestOptions] = None) -> CreateWebRtcCallResponse:
+    def create_call(self, *, request_options: typing.Optional[RequestOptions] = None) -> PublicCreateCallResponse:
         """
         POST /api/v1/public/calls
 
@@ -42,8 +42,8 @@ class PublicCallsClient:
 
         Returns
         -------
-        CreateWebRtcCallResponse
-            Call created and bot assigned
+        PublicCreateCallResponse
+            Call created and agent assigned
 
         Examples
         --------
@@ -59,6 +59,12 @@ class PublicCallsClient:
 
     def get_ice_servers(self, *, request_options: typing.Optional[RequestOptions] = None) -> IceServersResponse:
         """
+        The STUN and TURN servers of the session's call, with credentials valid
+        for the call's maximum duration. Every request for the same call returns
+        the same servers (with the time they have left); the create-call response
+        carries them as well. A request sent while the call is still being created
+        waits a few seconds for it. A session without a live call gets `conflict`.
+
         GET /api/v1/public/calls/ice-servers
 
         Parameters
@@ -69,7 +75,7 @@ class PublicCallsClient:
         Returns
         -------
         IceServersResponse
-            Short-lived ICE servers
+            ICE servers of the session's call
 
         Examples
         --------
@@ -196,7 +202,7 @@ class PublicCallsClient:
         ice_servers: typing.Optional[typing.Sequence[IceServerEntry]] = OMIT,
         use_smart_turn: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
-    ) -> WebRtcOfferResponse:
+    ) -> PublicOfferResponse:
         """
         POST /api/v1/public/calls/{callId}/offer
 
@@ -209,7 +215,7 @@ class PublicCallsClient:
             WebRTC SDP offer string
 
         ice_servers : typing.Optional[typing.Sequence[IceServerEntry]]
-            ICE servers to forward to the bot for WebRTC connection
+            Ignored; the agent uses ICE servers Talkif issues for it (accepted so older clients keep working)
 
         use_smart_turn : typing.Optional[bool]
             Whether to use smart TURN server selection
@@ -219,7 +225,7 @@ class PublicCallsClient:
 
         Returns
         -------
-        WebRtcOfferResponse
+        PublicOfferResponse
             SDP answer
 
         Examples
@@ -255,7 +261,7 @@ class AsyncPublicCallsClient:
         """
         return self._raw_client
 
-    async def create_call(self, *, request_options: typing.Optional[RequestOptions] = None) -> CreateWebRtcCallResponse:
+    async def create_call(self, *, request_options: typing.Optional[RequestOptions] = None) -> PublicCreateCallResponse:
         """
         POST /api/v1/public/calls
 
@@ -266,8 +272,8 @@ class AsyncPublicCallsClient:
 
         Returns
         -------
-        CreateWebRtcCallResponse
-            Call created and bot assigned
+        PublicCreateCallResponse
+            Call created and agent assigned
 
         Examples
         --------
@@ -291,6 +297,12 @@ class AsyncPublicCallsClient:
 
     async def get_ice_servers(self, *, request_options: typing.Optional[RequestOptions] = None) -> IceServersResponse:
         """
+        The STUN and TURN servers of the session's call, with credentials valid
+        for the call's maximum duration. Every request for the same call returns
+        the same servers (with the time they have left); the create-call response
+        carries them as well. A request sent while the call is still being created
+        waits a few seconds for it. A session without a live call gets `conflict`.
+
         GET /api/v1/public/calls/ice-servers
 
         Parameters
@@ -301,7 +313,7 @@ class AsyncPublicCallsClient:
         Returns
         -------
         IceServersResponse
-            Short-lived ICE servers
+            ICE servers of the session's call
 
         Examples
         --------
@@ -460,7 +472,7 @@ class AsyncPublicCallsClient:
         ice_servers: typing.Optional[typing.Sequence[IceServerEntry]] = OMIT,
         use_smart_turn: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
-    ) -> WebRtcOfferResponse:
+    ) -> PublicOfferResponse:
         """
         POST /api/v1/public/calls/{callId}/offer
 
@@ -473,7 +485,7 @@ class AsyncPublicCallsClient:
             WebRTC SDP offer string
 
         ice_servers : typing.Optional[typing.Sequence[IceServerEntry]]
-            ICE servers to forward to the bot for WebRTC connection
+            Ignored; the agent uses ICE servers Talkif issues for it (accepted so older clients keep working)
 
         use_smart_turn : typing.Optional[bool]
             Whether to use smart TURN server selection
@@ -483,7 +495,7 @@ class AsyncPublicCallsClient:
 
         Returns
         -------
-        WebRtcOfferResponse
+        PublicOfferResponse
             SDP answer
 
         Examples

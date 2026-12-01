@@ -10,6 +10,32 @@ version is below 1.0.0, a minor release may contain breaking changes; they are l
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-01
+
+Generated from the API as it runs in production on 2026-12-01.
+
+### Added
+
+- Calls: list a call's open follow-ups and mark one done or dismissed (`GET /calls/actions`, `PATCH /calls/actions/{actionId}`); list active calls and call history; full call details; end a live call (`POST /calls/{callId}/end`).
+- Web calls: create, read, cancel and test a browser call, fetch ICE servers and relay the SDP offer (`/calls/webrtc`).
+- `POST /calls` answers `202` with `type: "queued"` (`queue_id`, `position`, `estimated_wait_seconds`) when the call waits for capacity.
+- Flows: duplicate, save as template, change status, update tags, list published flows. Account templates: list and delete.
+- Billing: cost breakdown per campaign and per phone number. Phone numbers: owned numbers and per-number usage.
+- Campaigns: counts per status. Contacts: import preview. Transfers: per-member stats. Models: default TTS voices. Events: `GET /ws/events` call-event stream.
+- Pricing: platform fee, plans, top-up and limit levels on the public pricing response. New error codes for plans, App Store / Google Play purchases, destination rules and spend caps.
+
+### Changed
+
+- `PhoneNumberPricing` follows the provider's shape: `country`, `iso_country`, `phone_number_prices`, `price_unit` (replaces `countryCode`, `countryName`, `pricePerMonth`, `priceUnit`).
+- Now always present: `postCallNotifications` and `transcribeAfterTransfer` on flow details, `agentText` on STT capabilities, `limitLevels` and `topUp` on public pricing.
+- Call windows (`startTime`/`endTime`) are wall-clock times in each contact's local time zone when `respectContactTimezone` is on (the default); the description no longer says UTC.
+
+### Removed
+
+- `GET /permissions` and `GET /roles` (no longer served) and their types (`AccountRole`, `PermissionsResponse`, `RoleDefinition`, `RolesResponse`).
+- `MakeCallRequest`: `source`, `campaignId`, `campaignContactId` — the API always ignored them.
+- Error codes `phone_number_in_use` (now `phone_already_registered`) and `phone_verification_code_used`.
+
 ## [0.3.0] — 2026-10-04
 
 ### Added

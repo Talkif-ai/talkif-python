@@ -39,15 +39,15 @@ class LlmModel(UniversalBaseModel):
     model_id: typing_extensions.Annotated[
         str,
         FieldMetadata(alias="modelId"),
-        pydantic.Field(alias="modelId", description='Model identifier (e.g., "gpt-4o", "claude-3-5-sonnet")'),
+        pydantic.Field(alias="modelId", description='Model identifier (e.g., "gpt-5.6-luna", "claude-sonnet-5-5")'),
     ]
     """
-    Model identifier (e.g., "gpt-4o", "claude-3-5-sonnet")
+    Model identifier (e.g., "gpt-5.6-luna", "claude-sonnet-5-5")
     """
 
     name: str = pydantic.Field()
     """
-    Display name (e.g., "GPT-4o", "Claude 3.5 Sonnet")
+    Display name (e.g., "GPT-5.6 Luna", "Claude Sonnet 5.5")
     """
 
     pricing: typing.Optional[LlmPricing] = None

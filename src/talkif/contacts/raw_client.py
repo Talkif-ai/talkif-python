@@ -24,10 +24,12 @@ from ..types.contact import Contact
 from ..types.contact_address import ContactAddress
 from ..types.contact_list_response import ContactListResponse
 from ..types.contact_search_response import ContactSearchResponse
+from ..types.contact_sort_field import ContactSortField
 from ..types.duplicate_strategy import DuplicateStrategy
 from ..types.error_response import ErrorResponse
 from ..types.import_format import ImportFormat
 from ..types.import_result import ImportResult
+from ..types.sort_direction import SortDirection
 from ..types.tags_list_response import TagsListResponse
 from pydantic import ValidationError
 
@@ -50,6 +52,10 @@ class RawContactsClient:
         tag_mode: typing.Optional[str] = None,
         company: typing.Optional[str] = None,
         include_deleted: typing.Optional[bool] = None,
+        sort_by: typing.Optional[ContactSortField] = None,
+        sort_direction: typing.Optional[SortDirection] = None,
+        last_contacted_after: typing.Optional[str] = None,
+        last_contacted_before: typing.Optional[str] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SyncPager[Contact, ContactListResponse]:
         """
@@ -79,6 +85,18 @@ class RawContactsClient:
         include_deleted : typing.Optional[bool]
             Include soft-deleted contacts
 
+        sort_by : typing.Optional[ContactSortField]
+            Field to sort by: name, createdAt (default) or lastContactedAt
+
+        sort_direction : typing.Optional[SortDirection]
+            Sort direction: asc or desc (default desc)
+
+        last_contacted_after : typing.Optional[str]
+            Only contacts last called at or after this time (ISO 8601); never-called contacts are excluded
+
+        last_contacted_before : typing.Optional[str]
+            Only contacts last called at or before this time (ISO 8601); never-called contacts are excluded
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -101,6 +119,10 @@ class RawContactsClient:
                 "tagMode": tag_mode,
                 "company": company,
                 "includeDeleted": include_deleted,
+                "sortBy": sort_by,
+                "sortDirection": sort_direction,
+                "lastContactedAfter": last_contacted_after,
+                "lastContactedBefore": last_contacted_before,
             },
             request_options=request_options,
         )
@@ -124,6 +146,10 @@ class RawContactsClient:
                     tag_mode=tag_mode,
                     company=company,
                     include_deleted=include_deleted,
+                    sort_by=sort_by,
+                    sort_direction=sort_direction,
+                    last_contacted_after=last_contacted_after,
+                    last_contacted_before=last_contacted_before,
                     request_options=request_options,
                 )
                 return SyncPager(has_next=_has_next, items=_items, get_next=_get_next, response=_parsed_response)
@@ -476,8 +502,132 @@ class RawContactsClient:
                 "fileContent": file_content,
                 "format": format,
             },
-            headers={
-                "content-type": "application/json",
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    ImportResult,
+                    parse_obj_as(
+                        type_=ImportResult,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def preview_import(
+        self,
+        *,
+        file_content: str,
+        format: ImportFormat,
+        confirmed: typing.Optional[bool] = OMIT,
+        default_country_code: typing.Optional[str] = OMIT,
+        duplicate_strategy: typing.Optional[DuplicateStrategy] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[ImportResult]:
+        """
+        Parses and validates an import exactly like `POST /api/v1/contacts/import`
+        and reports what would be created, updated or skipped, without saving
+        anything.
+
+        Parameters
+        ----------
+        file_content : str
+            Base64-encoded file content (VCF, CSV, or JSON)
+
+        format : ImportFormat
+            File format of the encoded content
+
+        confirmed : typing.Optional[bool]
+            Set to true to execute the import; false returns a dry-run preview
+
+        default_country_code : typing.Optional[str]
+            Default country code for phone numbers without + prefix
+
+        duplicate_strategy : typing.Optional[DuplicateStrategy]
+            How to handle contacts whose phone number already exists (default: skip)
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[ImportResult]
+            Import preview result
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            "api/v1/contacts/import/preview",
+            method="POST",
+            json={
+                "confirmed": confirmed,
+                "defaultCountryCode": default_country_code,
+                "duplicateStrategy": duplicate_strategy,
+                "fileContent": file_content,
+                "format": format,
             },
             request_options=request_options,
             omit=OMIT,
@@ -1549,6 +1699,10 @@ class AsyncRawContactsClient:
         tag_mode: typing.Optional[str] = None,
         company: typing.Optional[str] = None,
         include_deleted: typing.Optional[bool] = None,
+        sort_by: typing.Optional[ContactSortField] = None,
+        sort_direction: typing.Optional[SortDirection] = None,
+        last_contacted_after: typing.Optional[str] = None,
+        last_contacted_before: typing.Optional[str] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncPager[Contact, ContactListResponse]:
         """
@@ -1578,6 +1732,18 @@ class AsyncRawContactsClient:
         include_deleted : typing.Optional[bool]
             Include soft-deleted contacts
 
+        sort_by : typing.Optional[ContactSortField]
+            Field to sort by: name, createdAt (default) or lastContactedAt
+
+        sort_direction : typing.Optional[SortDirection]
+            Sort direction: asc or desc (default desc)
+
+        last_contacted_after : typing.Optional[str]
+            Only contacts last called at or after this time (ISO 8601); never-called contacts are excluded
+
+        last_contacted_before : typing.Optional[str]
+            Only contacts last called at or before this time (ISO 8601); never-called contacts are excluded
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -1600,6 +1766,10 @@ class AsyncRawContactsClient:
                 "tagMode": tag_mode,
                 "company": company,
                 "includeDeleted": include_deleted,
+                "sortBy": sort_by,
+                "sortDirection": sort_direction,
+                "lastContactedAfter": last_contacted_after,
+                "lastContactedBefore": last_contacted_before,
             },
             request_options=request_options,
         )
@@ -1625,6 +1795,10 @@ class AsyncRawContactsClient:
                         tag_mode=tag_mode,
                         company=company,
                         include_deleted=include_deleted,
+                        sort_by=sort_by,
+                        sort_direction=sort_direction,
+                        last_contacted_after=last_contacted_after,
+                        last_contacted_before=last_contacted_before,
                         request_options=request_options,
                     )
 
@@ -1978,8 +2152,132 @@ class AsyncRawContactsClient:
                 "fileContent": file_content,
                 "format": format,
             },
-            headers={
-                "content-type": "application/json",
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    ImportResult,
+                    parse_obj_as(
+                        type_=ImportResult,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def preview_import(
+        self,
+        *,
+        file_content: str,
+        format: ImportFormat,
+        confirmed: typing.Optional[bool] = OMIT,
+        default_country_code: typing.Optional[str] = OMIT,
+        duplicate_strategy: typing.Optional[DuplicateStrategy] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[ImportResult]:
+        """
+        Parses and validates an import exactly like `POST /api/v1/contacts/import`
+        and reports what would be created, updated or skipped, without saving
+        anything.
+
+        Parameters
+        ----------
+        file_content : str
+            Base64-encoded file content (VCF, CSV, or JSON)
+
+        format : ImportFormat
+            File format of the encoded content
+
+        confirmed : typing.Optional[bool]
+            Set to true to execute the import; false returns a dry-run preview
+
+        default_country_code : typing.Optional[str]
+            Default country code for phone numbers without + prefix
+
+        duplicate_strategy : typing.Optional[DuplicateStrategy]
+            How to handle contacts whose phone number already exists (default: skip)
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[ImportResult]
+            Import preview result
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            "api/v1/contacts/import/preview",
+            method="POST",
+            json={
+                "confirmed": confirmed,
+                "defaultCountryCode": default_country_code,
+                "duplicateStrategy": duplicate_strategy,
+                "fileContent": file_content,
+                "format": format,
             },
             request_options=request_options,
             omit=OMIT,

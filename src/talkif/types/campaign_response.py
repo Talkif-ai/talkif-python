@@ -8,6 +8,7 @@ import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
 from .call_window_response import CallWindowResponse
+from .campaign_hold_reason import CampaignHoldReason
 from .campaign_metrics import CampaignMetrics
 from .campaign_pause_reason import CampaignPauseReason
 from .campaign_progress import CampaignProgress
@@ -129,6 +130,20 @@ class CampaignResponse(UniversalBaseModel):
     Caller ID phone number in E.164 format
     """
 
+    held_until: typing_extensions.Annotated[
+        typing.Optional[dt.datetime],
+        FieldMetadata(alias="heldUntil"),
+        pydantic.Field(
+            alias="heldUntil", description="When the hold ends (the spend cap resets), only present with `holdReason`"
+        ),
+    ] = None
+    """
+    When the hold ends (the spend cap resets), only present with `holdReason`
+    """
+
+    hold_reason: typing_extensions.Annotated[
+        typing.Optional[CampaignHoldReason], FieldMetadata(alias="holdReason"), pydantic.Field(alias="holdReason")
+    ] = None
     id: str = pydantic.Field()
     """
     Unique identifier for the campaign

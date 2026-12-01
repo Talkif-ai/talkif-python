@@ -20,8 +20,10 @@ from ..types.transfer_app_delivery_result import TransferAppDeliveryResult
 from ..types.transfer_destination import TransferDestination
 from ..types.transfer_destination_list_response import TransferDestinationListResponse
 from ..types.transfer_member_list_response import TransferMemberListResponse
+from ..types.transfer_member_stats_response import TransferMemberStatsResponse
 from ..types.transfer_offer import TransferOffer
 from ..types.transfer_offer_accept_response import TransferOfferAcceptResponse
+from ..types.transfer_stats_period import TransferStatsPeriod
 from .raw_client import AsyncRawTransfersClient, RawTransfersClient
 
 # this is used as the default value for optional parameters
@@ -637,6 +639,46 @@ class TransfersClient:
         client.transfers.list_members()
         """
         _response = self._raw_client.list_members(request_options=request_options)
+        return _response.data
+
+    def get_transfer_member_stats(
+        self,
+        *,
+        period: typing.Optional[TransferStatsPeriod] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> TransferMemberStatsResponse:
+        """
+        How the people of your team handled transferred calls over a period: per
+        person and for the team, how many times a transfer rang them, how many
+        they answered, declined or missed, the median time to answer, and the
+        live calls they listened in on or took over. Every member of your
+        organization is listed, also without activity; anyone else rung in this
+        account during the period (for example someone who has left) follows,
+        without `memberId`. Days are UTC days.
+
+        Parameters
+        ----------
+        period : typing.Optional[TransferStatsPeriod]
+            `today`, `7d` or `30d` (default: `today`); days are UTC days
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        TransferMemberStatsResponse
+            Team transfer stats over the period
+
+        Examples
+        --------
+        from talkif import Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        client.transfers.get_transfer_member_stats()
+        """
+        _response = self._raw_client.get_transfer_member_stats(period=period, request_options=request_options)
         return _response.data
 
     def get_member_availability(
@@ -1766,6 +1808,54 @@ class AsyncTransfersClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.list_members(request_options=request_options)
+        return _response.data
+
+    async def get_transfer_member_stats(
+        self,
+        *,
+        period: typing.Optional[TransferStatsPeriod] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> TransferMemberStatsResponse:
+        """
+        How the people of your team handled transferred calls over a period: per
+        person and for the team, how many times a transfer rang them, how many
+        they answered, declined or missed, the median time to answer, and the
+        live calls they listened in on or took over. Every member of your
+        organization is listed, also without activity; anyone else rung in this
+        account during the period (for example someone who has left) follows,
+        without `memberId`. Days are UTC days.
+
+        Parameters
+        ----------
+        period : typing.Optional[TransferStatsPeriod]
+            `today`, `7d` or `30d` (default: `today`); days are UTC days
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        TransferMemberStatsResponse
+            Team transfer stats over the period
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import AsyncTalkif
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.transfers.get_transfer_member_stats()
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get_transfer_member_stats(period=period, request_options=request_options)
         return _response.data
 
     async def get_member_availability(

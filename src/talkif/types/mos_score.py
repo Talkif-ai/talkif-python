@@ -4,22 +4,32 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
-from .account_role import AccountRole
+from .quality_level import QualityLevel
 
 
-class RoleDefinition(UniversalBaseModel):
+class MosScore(UniversalBaseModel):
     """
-    One built-in role and what it may do.
-    """
-
-    permissions: typing.List[str] = pydantic.Field()
-    """
-    Permissions the role holds, as `resource:read` / `resource:write`
+    Mean Opinion Score (MOS) with rating (1.0-5.0 scale)
     """
 
-    role: AccountRole = pydantic.Field()
+    average: float = pydantic.Field()
     """
-    `owner`, `admin`, `member` or `agent`
+    Average MOS across the call duration
+    """
+
+    max: typing.Optional[float] = pydantic.Field(default=None)
+    """
+    Maximum MOS observed
+    """
+
+    min: typing.Optional[float] = pydantic.Field(default=None)
+    """
+    Minimum MOS observed
+    """
+
+    rating: QualityLevel = pydantic.Field()
+    """
+    Quality rating derived from the average MOS
     """
 
     if IS_PYDANTIC_V2:

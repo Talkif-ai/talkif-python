@@ -2,4 +2,6 @@
 
 import typing
 
-BillableType = typing.Union[typing.Literal["call", "phone_purchase", "phone_monthly", "recording_storage"], typing.Any]
+BillableType = typing.Union[
+    typing.Literal["call", "phone_purchase", "phone_monthly", "recording_storage", "text_conversation"], typing.Any
+]

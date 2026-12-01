@@ -39,6 +39,18 @@ class TranscriptMessage(UniversalBaseModel):
     """
 
     metrics: typing.Optional[TranscriptMessageMetrics] = None
+    post_transfer: typing_extensions.Annotated[
+        typing.Optional[bool],
+        FieldMetadata(alias="postTransfer"),
+        pydantic.Field(
+            alias="postTransfer",
+            description="Transcribed from the call recording after the agent left a transferred call, not live",
+        ),
+    ] = None
+    """
+    Transcribed from the call recording after the agent left a transferred call, not live
+    """
+
     speaker: TranscriptSpeaker = pydantic.Field()
     """
     Who spoke this message
@@ -47,10 +59,13 @@ class TranscriptMessage(UniversalBaseModel):
     speaker_name: typing_extensions.Annotated[
         typing.Optional[str],
         FieldMetadata(alias="speakerName"),
-        pydantic.Field(alias="speakerName", description="Display name of the speaker"),
+        pydantic.Field(
+            alias="speakerName",
+            description="Display name of the speaker when known: the contact's name for the caller, the transfer destination or the teammate who took the call for a colleague",
+        ),
     ] = None
     """
-    Display name of the speaker
+    Display name of the speaker when known: the contact's name for the caller, the transfer destination or the teammate who took the call for a colleague
     """
 
     timestamp_ms: typing_extensions.Annotated[

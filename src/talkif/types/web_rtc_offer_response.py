@@ -10,16 +10,16 @@ from ..core.serialization import FieldMetadata
 
 class WebRtcOfferResponse(UniversalBaseModel):
     """
-    Response from bot pool containing the WebRTC SDP answer
+    The agent's WebRTC SDP answer
     """
 
     bot_id: typing_extensions.Annotated[
         typing.Optional[str],
         FieldMetadata(alias="botId"),
-        pydantic.Field(alias="botId", description="Bot ID that will handle this call"),
+        pydantic.Field(alias="botId", description="Identifier of the agent instance serving the call"),
     ] = None
     """
-    Bot ID that will handle this call
+    Identifier of the agent instance serving the call
     """
 
     sdp: str = pydantic.Field()

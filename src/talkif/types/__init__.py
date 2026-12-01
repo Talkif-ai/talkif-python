@@ -7,19 +7,20 @@ from importlib import import_module
 
 if typing.TYPE_CHECKING:
     from .accept_transfer_offer_request import AcceptTransferOfferRequest
-    from .account_role import AccountRole
     from .action_definition import ActionDefinition
+    from .action_importance import ActionImportance
     from .action_item import ActionItem
+    from .action_status import ActionStatus
     from .added_response import AddedResponse
     from .agent_change_summary import AgentChangeSummary
     from .agent_definition import AgentDefinition
-    from .agent_runtime import AgentRuntime
     from .agent_status import AgentStatus
     from .agent_type import AgentType
     from .analytics_cost_breakdown_response import AnalyticsCostBreakdownResponse
     from .analytics_cost_line_item_response import AnalyticsCostLineItemResponse
     from .app_destination_config import AppDestinationConfig
     from .attempt_bucket import AttemptBucket
+    from .available_countries_response import AvailableCountriesResponse
     from .available_numbers_echo import AvailableNumbersEcho
     from .available_numbers_response import AvailableNumbersResponse
     from .available_phone_number import AvailablePhoneNumber
@@ -32,9 +33,14 @@ if typing.TYPE_CHECKING:
     from .bulk_dnc_import_response import BulkDncImportResponse
     from .bulk_remove_contacts_response import BulkRemoveContactsResponse
     from .bulk_tag_filter_mode import BulkTagFilterMode
+    from .call_action import CallAction
+    from .call_action_list_response import CallActionListResponse
+    from .call_analysis_status import CallAnalysisStatus
     from .call_cost_breakdown_response import CallCostBreakdownResponse
     from .call_cost_detail import CallCostDetail
+    from .call_cost_summary import CallCostSummary
     from .call_counts import CallCounts
+    from .call_details_response import CallDetailsResponse
     from .call_direction import CallDirection
     from .call_end_reason import CallEndReason
     from .call_failure_code import CallFailureCode
@@ -42,6 +48,7 @@ if typing.TYPE_CHECKING:
     from .call_list_meta import CallListMeta
     from .call_list_response import CallListResponse
     from .call_outcome import CallOutcome
+    from .call_performance import CallPerformance
     from .call_provider_type import CallProviderType
     from .call_rates import CallRates
     from .call_response import CallResponse
@@ -49,6 +56,9 @@ if typing.TYPE_CHECKING:
     from .call_source import CallSource
     from .call_status import CallStatus
     from .call_transcript_response import CallTranscriptResponse
+    from .call_turn import CallTurn
+    from .call_turn_function_call import CallTurnFunctionCall
+    from .call_turn_response import CallTurnResponse
     from .call_window_request import CallWindowRequest
     from .call_window_response import CallWindowResponse
     from .caller_id_policy import CallerIdPolicy
@@ -56,8 +66,10 @@ if typing.TYPE_CHECKING:
     from .campaign_contact_list_response import CampaignContactListResponse
     from .campaign_contact_response import CampaignContactResponse
     from .campaign_contact_status import CampaignContactStatus
+    from .campaign_cost_breakdown_response import CampaignCostBreakdownResponse
     from .campaign_duration_bucket import CampaignDurationBucket
     from .campaign_failure_cause import CampaignFailureCause
+    from .campaign_hold_reason import CampaignHoldReason
     from .campaign_list_response import CampaignListResponse
     from .campaign_metrics import CampaignMetrics
     from .campaign_outcome import CampaignOutcome
@@ -67,6 +79,7 @@ if typing.TYPE_CHECKING:
     from .campaign_progress import CampaignProgress
     from .campaign_response import CampaignResponse
     from .campaign_status import CampaignStatus
+    from .campaign_status_counts_response import CampaignStatusCountsResponse
     from .campaign_voicemail import CampaignVoicemail
     from .category_breakdown import CategoryBreakdown
     from .change_summary import ChangeSummary
@@ -77,15 +90,21 @@ if typing.TYPE_CHECKING:
     from .charge_status import ChargeStatus
     from .charge_type_db import ChargeTypeDb
     from .check_dnc_response import CheckDncResponse
+    from .collect_field import CollectField
+    from .collected_value import CollectedValue
     from .connected_flow import ConnectedFlow
     from .connected_phone_summary import ConnectedPhoneSummary
+    from .connector_audience import ConnectorAudience
     from .contact import Contact
     from .contact_address import ContactAddress
     from .contact_brief import ContactBrief
     from .contact_list_response import ContactListResponse
     from .contact_pagination_meta import ContactPaginationMeta
     from .contact_search_response import ContactSearchResponse
+    from .contact_sort_field import ContactSortField
+    from .contact_summary import ContactSummary
     from .conversation_metrics import ConversationMetrics
+    from .cost_breakdown import CostBreakdown
     from .cost_category import CostCategory
     from .cost_line_item_response import CostLineItemResponse
     from .cost_metrics import CostMetrics
@@ -114,6 +133,7 @@ if typing.TYPE_CHECKING:
     from .field_error_code_entry import FieldErrorCodeEntry
     from .flow_change import FlowChange
     from .flow_change_type import FlowChangeType
+    from .flow_connectors import FlowConnectors
     from .flow_cost_breakdown import FlowCostBreakdown
     from .flow_definition import FlowDefinition
     from .flow_detail_response import FlowDetailResponse
@@ -125,6 +145,7 @@ if typing.TYPE_CHECKING:
     from .flow_setting_changes import FlowSettingChanges
     from .flow_stats_response import FlowStatsResponse
     from .flow_status import FlowStatus
+    from .flow_summary import FlowSummary
     from .flow_template import FlowTemplate
     from .flow_template_list_response import FlowTemplateListResponse
     from .flow_version_detail_response import FlowVersionDetailResponse
@@ -137,12 +158,14 @@ if typing.TYPE_CHECKING:
     from .ice_servers_response import IceServersResponse
     from .import_error import ImportError
     from .import_format import ImportFormat
+    from .import_request import ImportRequest
     from .import_result import ImportResult
     from .invoice_list_response import InvoiceListResponse
     from .invoice_response import InvoiceResponse
     from .invoice_status import InvoiceStatus
     from .language_info import LanguageInfo
     from .latency_metrics import LatencyMetrics
+    from .latency_stats import LatencyStats
     from .list_meta import ListMeta
     from .llm_capabilities import LlmCapabilities
     from .llm_model import LlmModel
@@ -166,24 +189,49 @@ if typing.TYPE_CHECKING:
     from .member_tags_response import MemberTagsResponse
     from .member_weekly_hours import MemberWeeklyHours
     from .model_deprecation import ModelDeprecation
+    from .mos_score import MosScore
+    from .network_metric import NetworkMetric
+    from .packet_loss_metric import PacketLossMetric
     from .paginated_response import PaginatedResponse
     from .pagination_meta import PaginationMeta
-    from .permissions_response import PermissionsResponse
+    from .performance_conversation import PerformanceConversation
+    from .performance_latency import PerformanceLatency
+    from .performance_usage import PerformanceUsage
+    from .phone_cost_breakdown_response import PhoneCostBreakdownResponse
     from .phone_destination_config import PhoneDestinationConfig
     from .phone_number_capability import PhoneNumberCapability
+    from .phone_number_country import PhoneNumberCountry
     from .phone_number_list_response import PhoneNumberListResponse
     from .phone_number_pricing import PhoneNumberPricing
     from .phone_number_response import PhoneNumberResponse
     from .phone_number_status import PhoneNumberStatus
+    from .phone_number_type_price import PhoneNumberTypePrice
+    from .phone_number_usage import PhoneNumberUsage
+    from .phone_number_usage_campaign import PhoneNumberUsageCampaign
+    from .phone_number_usage_flow import PhoneNumberUsageFlow
+    from .phone_number_usage_meta_lead_form import PhoneNumberUsageMetaLeadForm
+    from .phone_number_usage_schedule import PhoneNumberUsageSchedule
     from .phone_provider_list_response import PhoneProviderListResponse
     from .phone_provider_response import PhoneProviderResponse
+    from .phone_purchase_cost import PhonePurchaseCost
+    from .phone_rental_cost import PhoneRentalCost
+    from .plan_offer_response import PlanOfferResponse
+    from .post_call_notifications import PostCallNotifications
     from .pricing_entry import PricingEntry
     from .prompt_reference import PromptReference
     from .provider_type import ProviderType
     from .public_call_status_response import PublicCallStatusResponse
+    from .public_create_call_response import PublicCreateCallResponse
+    from .public_launch_offer import PublicLaunchOffer
+    from .public_limit_level import PublicLimitLevel
+    from .public_offer_response import PublicOfferResponse
     from .public_phone_number_pricing import PublicPhoneNumberPricing
+    from .public_plans import PublicPlans
     from .public_pricing_response import PublicPricingResponse
+    from .public_top_up import PublicTopUp
     from .publish_flow_response import PublishFlowResponse
+    from .quality_level import QualityLevel
+    from .quality_metrics import QualityMetrics
     from .queue_info import QueueInfo
     from .range_schema import RangeSchema
     from .rate_info import RateInfo
@@ -191,8 +239,6 @@ if typing.TYPE_CHECKING:
     from .recording_url_response import RecordingUrlResponse
     from .removed_response import RemovedResponse
     from .request_schema import RequestSchema
-    from .role_definition import RoleDefinition
-    from .roles_response import RolesResponse
     from .rollback_response import RollbackResponse
     from .schedule_frequency import ScheduleFrequency
     from .schedule_list_response import ScheduleListResponse
@@ -200,6 +246,7 @@ if typing.TYPE_CHECKING:
     from .schedule_status import ScheduleStatus
     from .sentiment_analysis import SentimentAnalysis
     from .service_change_summary import ServiceChangeSummary
+    from .service_cost import ServiceCost
     from .service_definition import ServiceDefinition
     from .skipped_contact import SkippedContact
     from .sort_direction import SortDirection
@@ -211,7 +258,9 @@ if typing.TYPE_CHECKING:
     from .tag_with_count import TagWithCount
     from .tags_list_response import TagsListResponse
     from .telephony_status import TelephonyStatus
+    from .template_deleted_response import TemplateDeletedResponse
     from .time_period import TimePeriod
+    from .timeline_event import TimelineEvent
     from .transaction_status import TransactionStatus
     from .transaction_type import TransactionType
     from .transcript_message import TranscriptMessage
@@ -224,6 +273,8 @@ if typing.TYPE_CHECKING:
     from .transfer_destination_list_response import TransferDestinationListResponse
     from .transfer_member import TransferMember
     from .transfer_member_list_response import TransferMemberListResponse
+    from .transfer_member_stats import TransferMemberStats
+    from .transfer_member_stats_response import TransferMemberStatsResponse
     from .transfer_offer import TransferOffer
     from .transfer_offer_accept_response import TransferOfferAcceptResponse
     from .transfer_offer_caller import TransferOfferCaller
@@ -231,6 +282,8 @@ if typing.TYPE_CHECKING:
     from .transfer_offer_join import TransferOfferJoin
     from .transfer_offer_web_rtc_answer import TransferOfferWebRtcAnswer
     from .transfer_offer_withdrawn import TransferOfferWithdrawn
+    from .transfer_stats_counts import TransferStatsCounts
+    from .transfer_stats_period import TransferStatsPeriod
     from .transformation_summary import TransformationSummary
     from .transition_definition import TransitionDefinition
     from .tts_capabilities import TtsCapabilities
@@ -243,22 +296,24 @@ if typing.TYPE_CHECKING:
     from .validation_response import ValidationResponse
     from .voice_dto import VoiceDto
     from .voices_dto import VoicesDto
+    from .web_rtc_offer_request import WebRtcOfferRequest
     from .web_rtc_offer_response import WebRtcOfferResponse
 _dynamic_imports: typing.Dict[str, str] = {
     "AcceptTransferOfferRequest": ".accept_transfer_offer_request",
-    "AccountRole": ".account_role",
     "ActionDefinition": ".action_definition",
+    "ActionImportance": ".action_importance",
     "ActionItem": ".action_item",
+    "ActionStatus": ".action_status",
     "AddedResponse": ".added_response",
     "AgentChangeSummary": ".agent_change_summary",
     "AgentDefinition": ".agent_definition",
-    "AgentRuntime": ".agent_runtime",
     "AgentStatus": ".agent_status",
     "AgentType": ".agent_type",
     "AnalyticsCostBreakdownResponse": ".analytics_cost_breakdown_response",
     "AnalyticsCostLineItemResponse": ".analytics_cost_line_item_response",
     "AppDestinationConfig": ".app_destination_config",
     "AttemptBucket": ".attempt_bucket",
+    "AvailableCountriesResponse": ".available_countries_response",
     "AvailableNumbersEcho": ".available_numbers_echo",
     "AvailableNumbersResponse": ".available_numbers_response",
     "AvailablePhoneNumber": ".available_phone_number",
@@ -271,9 +326,14 @@ _dynamic_imports: typing.Dict[str, str] = {
     "BulkDncImportResponse": ".bulk_dnc_import_response",
     "BulkRemoveContactsResponse": ".bulk_remove_contacts_response",
     "BulkTagFilterMode": ".bulk_tag_filter_mode",
+    "CallAction": ".call_action",
+    "CallActionListResponse": ".call_action_list_response",
+    "CallAnalysisStatus": ".call_analysis_status",
     "CallCostBreakdownResponse": ".call_cost_breakdown_response",
     "CallCostDetail": ".call_cost_detail",
+    "CallCostSummary": ".call_cost_summary",
     "CallCounts": ".call_counts",
+    "CallDetailsResponse": ".call_details_response",
     "CallDirection": ".call_direction",
     "CallEndReason": ".call_end_reason",
     "CallFailureCode": ".call_failure_code",
@@ -281,6 +341,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CallListMeta": ".call_list_meta",
     "CallListResponse": ".call_list_response",
     "CallOutcome": ".call_outcome",
+    "CallPerformance": ".call_performance",
     "CallProviderType": ".call_provider_type",
     "CallRates": ".call_rates",
     "CallResponse": ".call_response",
@@ -288,6 +349,9 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CallSource": ".call_source",
     "CallStatus": ".call_status",
     "CallTranscriptResponse": ".call_transcript_response",
+    "CallTurn": ".call_turn",
+    "CallTurnFunctionCall": ".call_turn_function_call",
+    "CallTurnResponse": ".call_turn_response",
     "CallWindowRequest": ".call_window_request",
     "CallWindowResponse": ".call_window_response",
     "CallerIdPolicy": ".caller_id_policy",
@@ -295,8 +359,10 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CampaignContactListResponse": ".campaign_contact_list_response",
     "CampaignContactResponse": ".campaign_contact_response",
     "CampaignContactStatus": ".campaign_contact_status",
+    "CampaignCostBreakdownResponse": ".campaign_cost_breakdown_response",
     "CampaignDurationBucket": ".campaign_duration_bucket",
     "CampaignFailureCause": ".campaign_failure_cause",
+    "CampaignHoldReason": ".campaign_hold_reason",
     "CampaignListResponse": ".campaign_list_response",
     "CampaignMetrics": ".campaign_metrics",
     "CampaignOutcome": ".campaign_outcome",
@@ -306,6 +372,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CampaignProgress": ".campaign_progress",
     "CampaignResponse": ".campaign_response",
     "CampaignStatus": ".campaign_status",
+    "CampaignStatusCountsResponse": ".campaign_status_counts_response",
     "CampaignVoicemail": ".campaign_voicemail",
     "CategoryBreakdown": ".category_breakdown",
     "ChangeSummary": ".change_summary",
@@ -316,15 +383,21 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ChargeStatus": ".charge_status",
     "ChargeTypeDb": ".charge_type_db",
     "CheckDncResponse": ".check_dnc_response",
+    "CollectField": ".collect_field",
+    "CollectedValue": ".collected_value",
     "ConnectedFlow": ".connected_flow",
     "ConnectedPhoneSummary": ".connected_phone_summary",
+    "ConnectorAudience": ".connector_audience",
     "Contact": ".contact",
     "ContactAddress": ".contact_address",
     "ContactBrief": ".contact_brief",
     "ContactListResponse": ".contact_list_response",
     "ContactPaginationMeta": ".contact_pagination_meta",
     "ContactSearchResponse": ".contact_search_response",
+    "ContactSortField": ".contact_sort_field",
+    "ContactSummary": ".contact_summary",
     "ConversationMetrics": ".conversation_metrics",
+    "CostBreakdown": ".cost_breakdown",
     "CostCategory": ".cost_category",
     "CostLineItemResponse": ".cost_line_item_response",
     "CostMetrics": ".cost_metrics",
@@ -353,6 +426,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "FieldErrorCodeEntry": ".field_error_code_entry",
     "FlowChange": ".flow_change",
     "FlowChangeType": ".flow_change_type",
+    "FlowConnectors": ".flow_connectors",
     "FlowCostBreakdown": ".flow_cost_breakdown",
     "FlowDefinition": ".flow_definition",
     "FlowDetailResponse": ".flow_detail_response",
@@ -364,6 +438,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "FlowSettingChanges": ".flow_setting_changes",
     "FlowStatsResponse": ".flow_stats_response",
     "FlowStatus": ".flow_status",
+    "FlowSummary": ".flow_summary",
     "FlowTemplate": ".flow_template",
     "FlowTemplateListResponse": ".flow_template_list_response",
     "FlowVersionDetailResponse": ".flow_version_detail_response",
@@ -376,12 +451,14 @@ _dynamic_imports: typing.Dict[str, str] = {
     "IceServersResponse": ".ice_servers_response",
     "ImportError": ".import_error",
     "ImportFormat": ".import_format",
+    "ImportRequest": ".import_request",
     "ImportResult": ".import_result",
     "InvoiceListResponse": ".invoice_list_response",
     "InvoiceResponse": ".invoice_response",
     "InvoiceStatus": ".invoice_status",
     "LanguageInfo": ".language_info",
     "LatencyMetrics": ".latency_metrics",
+    "LatencyStats": ".latency_stats",
     "ListMeta": ".list_meta",
     "LlmCapabilities": ".llm_capabilities",
     "LlmModel": ".llm_model",
@@ -407,24 +484,49 @@ _dynamic_imports: typing.Dict[str, str] = {
     "MemberTagsResponse": ".member_tags_response",
     "MemberWeeklyHours": ".member_weekly_hours",
     "ModelDeprecation": ".model_deprecation",
+    "MosScore": ".mos_score",
+    "NetworkMetric": ".network_metric",
+    "PacketLossMetric": ".packet_loss_metric",
     "PaginatedResponse": ".paginated_response",
     "PaginationMeta": ".pagination_meta",
-    "PermissionsResponse": ".permissions_response",
+    "PerformanceConversation": ".performance_conversation",
+    "PerformanceLatency": ".performance_latency",
+    "PerformanceUsage": ".performance_usage",
+    "PhoneCostBreakdownResponse": ".phone_cost_breakdown_response",
     "PhoneDestinationConfig": ".phone_destination_config",
     "PhoneNumberCapability": ".phone_number_capability",
+    "PhoneNumberCountry": ".phone_number_country",
     "PhoneNumberListResponse": ".phone_number_list_response",
     "PhoneNumberPricing": ".phone_number_pricing",
     "PhoneNumberResponse": ".phone_number_response",
     "PhoneNumberStatus": ".phone_number_status",
+    "PhoneNumberTypePrice": ".phone_number_type_price",
+    "PhoneNumberUsage": ".phone_number_usage",
+    "PhoneNumberUsageCampaign": ".phone_number_usage_campaign",
+    "PhoneNumberUsageFlow": ".phone_number_usage_flow",
+    "PhoneNumberUsageMetaLeadForm": ".phone_number_usage_meta_lead_form",
+    "PhoneNumberUsageSchedule": ".phone_number_usage_schedule",
     "PhoneProviderListResponse": ".phone_provider_list_response",
     "PhoneProviderResponse": ".phone_provider_response",
+    "PhonePurchaseCost": ".phone_purchase_cost",
+    "PhoneRentalCost": ".phone_rental_cost",
+    "PlanOfferResponse": ".plan_offer_response",
+    "PostCallNotifications": ".post_call_notifications",
     "PricingEntry": ".pricing_entry",
     "PromptReference": ".prompt_reference",
     "ProviderType": ".provider_type",
     "PublicCallStatusResponse": ".public_call_status_response",
+    "PublicCreateCallResponse": ".public_create_call_response",
+    "PublicLaunchOffer": ".public_launch_offer",
+    "PublicLimitLevel": ".public_limit_level",
+    "PublicOfferResponse": ".public_offer_response",
     "PublicPhoneNumberPricing": ".public_phone_number_pricing",
+    "PublicPlans": ".public_plans",
     "PublicPricingResponse": ".public_pricing_response",
+    "PublicTopUp": ".public_top_up",
     "PublishFlowResponse": ".publish_flow_response",
+    "QualityLevel": ".quality_level",
+    "QualityMetrics": ".quality_metrics",
     "QueueInfo": ".queue_info",
     "RangeSchema": ".range_schema",
     "RateInfo": ".rate_info",
@@ -432,8 +534,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "RecordingUrlResponse": ".recording_url_response",
     "RemovedResponse": ".removed_response",
     "RequestSchema": ".request_schema",
-    "RoleDefinition": ".role_definition",
-    "RolesResponse": ".roles_response",
     "RollbackResponse": ".rollback_response",
     "ScheduleFrequency": ".schedule_frequency",
     "ScheduleListResponse": ".schedule_list_response",
@@ -441,6 +541,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ScheduleStatus": ".schedule_status",
     "SentimentAnalysis": ".sentiment_analysis",
     "ServiceChangeSummary": ".service_change_summary",
+    "ServiceCost": ".service_cost",
     "ServiceDefinition": ".service_definition",
     "SkippedContact": ".skipped_contact",
     "SortDirection": ".sort_direction",
@@ -452,7 +553,9 @@ _dynamic_imports: typing.Dict[str, str] = {
     "TagWithCount": ".tag_with_count",
     "TagsListResponse": ".tags_list_response",
     "TelephonyStatus": ".telephony_status",
+    "TemplateDeletedResponse": ".template_deleted_response",
     "TimePeriod": ".time_period",
+    "TimelineEvent": ".timeline_event",
     "TransactionStatus": ".transaction_status",
     "TransactionType": ".transaction_type",
     "TranscriptMessage": ".transcript_message",
@@ -465,6 +568,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "TransferDestinationListResponse": ".transfer_destination_list_response",
     "TransferMember": ".transfer_member",
     "TransferMemberListResponse": ".transfer_member_list_response",
+    "TransferMemberStats": ".transfer_member_stats",
+    "TransferMemberStatsResponse": ".transfer_member_stats_response",
     "TransferOffer": ".transfer_offer",
     "TransferOfferAcceptResponse": ".transfer_offer_accept_response",
     "TransferOfferCaller": ".transfer_offer_caller",
@@ -472,6 +577,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "TransferOfferJoin": ".transfer_offer_join",
     "TransferOfferWebRtcAnswer": ".transfer_offer_web_rtc_answer",
     "TransferOfferWithdrawn": ".transfer_offer_withdrawn",
+    "TransferStatsCounts": ".transfer_stats_counts",
+    "TransferStatsPeriod": ".transfer_stats_period",
     "TransformationSummary": ".transformation_summary",
     "TransitionDefinition": ".transition_definition",
     "TtsCapabilities": ".tts_capabilities",
@@ -484,6 +591,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ValidationResponse": ".validation_response",
     "VoiceDto": ".voice_dto",
     "VoicesDto": ".voices_dto",
+    "WebRtcOfferRequest": ".web_rtc_offer_request",
     "WebRtcOfferResponse": ".web_rtc_offer_response",
 }
 
@@ -511,19 +619,20 @@ def __dir__():
 
 __all__ = [
     "AcceptTransferOfferRequest",
-    "AccountRole",
     "ActionDefinition",
+    "ActionImportance",
     "ActionItem",
+    "ActionStatus",
     "AddedResponse",
     "AgentChangeSummary",
     "AgentDefinition",
-    "AgentRuntime",
     "AgentStatus",
     "AgentType",
     "AnalyticsCostBreakdownResponse",
     "AnalyticsCostLineItemResponse",
     "AppDestinationConfig",
     "AttemptBucket",
+    "AvailableCountriesResponse",
     "AvailableNumbersEcho",
     "AvailableNumbersResponse",
     "AvailablePhoneNumber",
@@ -536,9 +645,14 @@ __all__ = [
     "BulkDncImportResponse",
     "BulkRemoveContactsResponse",
     "BulkTagFilterMode",
+    "CallAction",
+    "CallActionListResponse",
+    "CallAnalysisStatus",
     "CallCostBreakdownResponse",
     "CallCostDetail",
+    "CallCostSummary",
     "CallCounts",
+    "CallDetailsResponse",
     "CallDirection",
     "CallEndReason",
     "CallFailureCode",
@@ -546,6 +660,7 @@ __all__ = [
     "CallListMeta",
     "CallListResponse",
     "CallOutcome",
+    "CallPerformance",
     "CallProviderType",
     "CallRates",
     "CallResponse",
@@ -553,6 +668,9 @@ __all__ = [
     "CallSource",
     "CallStatus",
     "CallTranscriptResponse",
+    "CallTurn",
+    "CallTurnFunctionCall",
+    "CallTurnResponse",
     "CallWindowRequest",
     "CallWindowResponse",
     "CallerIdPolicy",
@@ -560,8 +678,10 @@ __all__ = [
     "CampaignContactListResponse",
     "CampaignContactResponse",
     "CampaignContactStatus",
+    "CampaignCostBreakdownResponse",
     "CampaignDurationBucket",
     "CampaignFailureCause",
+    "CampaignHoldReason",
     "CampaignListResponse",
     "CampaignMetrics",
     "CampaignOutcome",
@@ -571,6 +691,7 @@ __all__ = [
     "CampaignProgress",
     "CampaignResponse",
     "CampaignStatus",
+    "CampaignStatusCountsResponse",
     "CampaignVoicemail",
     "CategoryBreakdown",
     "ChangeSummary",
@@ -581,15 +702,21 @@ __all__ = [
     "ChargeStatus",
     "ChargeTypeDb",
     "CheckDncResponse",
+    "CollectField",
+    "CollectedValue",
     "ConnectedFlow",
     "ConnectedPhoneSummary",
+    "ConnectorAudience",
     "Contact",
     "ContactAddress",
     "ContactBrief",
     "ContactListResponse",
     "ContactPaginationMeta",
     "ContactSearchResponse",
+    "ContactSortField",
+    "ContactSummary",
     "ConversationMetrics",
+    "CostBreakdown",
     "CostCategory",
     "CostLineItemResponse",
     "CostMetrics",
@@ -618,6 +745,7 @@ __all__ = [
     "FieldErrorCodeEntry",
     "FlowChange",
     "FlowChangeType",
+    "FlowConnectors",
     "FlowCostBreakdown",
     "FlowDefinition",
     "FlowDetailResponse",
@@ -629,6 +757,7 @@ __all__ = [
     "FlowSettingChanges",
     "FlowStatsResponse",
     "FlowStatus",
+    "FlowSummary",
     "FlowTemplate",
     "FlowTemplateListResponse",
     "FlowVersionDetailResponse",
@@ -641,12 +770,14 @@ __all__ = [
     "IceServersResponse",
     "ImportError",
     "ImportFormat",
+    "ImportRequest",
     "ImportResult",
     "InvoiceListResponse",
     "InvoiceResponse",
     "InvoiceStatus",
     "LanguageInfo",
     "LatencyMetrics",
+    "LatencyStats",
     "ListMeta",
     "LlmCapabilities",
     "LlmModel",
@@ -672,24 +803,49 @@ __all__ = [
     "MemberTagsResponse",
     "MemberWeeklyHours",
     "ModelDeprecation",
+    "MosScore",
+    "NetworkMetric",
+    "PacketLossMetric",
     "PaginatedResponse",
     "PaginationMeta",
-    "PermissionsResponse",
+    "PerformanceConversation",
+    "PerformanceLatency",
+    "PerformanceUsage",
+    "PhoneCostBreakdownResponse",
     "PhoneDestinationConfig",
     "PhoneNumberCapability",
+    "PhoneNumberCountry",
     "PhoneNumberListResponse",
     "PhoneNumberPricing",
     "PhoneNumberResponse",
     "PhoneNumberStatus",
+    "PhoneNumberTypePrice",
+    "PhoneNumberUsage",
+    "PhoneNumberUsageCampaign",
+    "PhoneNumberUsageFlow",
+    "PhoneNumberUsageMetaLeadForm",
+    "PhoneNumberUsageSchedule",
     "PhoneProviderListResponse",
     "PhoneProviderResponse",
+    "PhonePurchaseCost",
+    "PhoneRentalCost",
+    "PlanOfferResponse",
+    "PostCallNotifications",
     "PricingEntry",
     "PromptReference",
     "ProviderType",
     "PublicCallStatusResponse",
+    "PublicCreateCallResponse",
+    "PublicLaunchOffer",
+    "PublicLimitLevel",
+    "PublicOfferResponse",
     "PublicPhoneNumberPricing",
+    "PublicPlans",
     "PublicPricingResponse",
+    "PublicTopUp",
     "PublishFlowResponse",
+    "QualityLevel",
+    "QualityMetrics",
     "QueueInfo",
     "RangeSchema",
     "RateInfo",
@@ -697,8 +853,6 @@ __all__ = [
     "RecordingUrlResponse",
     "RemovedResponse",
     "RequestSchema",
-    "RoleDefinition",
-    "RolesResponse",
     "RollbackResponse",
     "ScheduleFrequency",
     "ScheduleListResponse",
@@ -706,6 +860,7 @@ __all__ = [
     "ScheduleStatus",
     "SentimentAnalysis",
     "ServiceChangeSummary",
+    "ServiceCost",
     "ServiceDefinition",
     "SkippedContact",
     "SortDirection",
@@ -717,7 +872,9 @@ __all__ = [
     "TagWithCount",
     "TagsListResponse",
     "TelephonyStatus",
+    "TemplateDeletedResponse",
     "TimePeriod",
+    "TimelineEvent",
     "TransactionStatus",
     "TransactionType",
     "TranscriptMessage",
@@ -730,6 +887,8 @@ __all__ = [
     "TransferDestinationListResponse",
     "TransferMember",
     "TransferMemberListResponse",
+    "TransferMemberStats",
+    "TransferMemberStatsResponse",
     "TransferOffer",
     "TransferOfferAcceptResponse",
     "TransferOfferCaller",
@@ -737,6 +896,8 @@ __all__ = [
     "TransferOfferJoin",
     "TransferOfferWebRtcAnswer",
     "TransferOfferWithdrawn",
+    "TransferStatsCounts",
+    "TransferStatsPeriod",
     "TransformationSummary",
     "TransitionDefinition",
     "TtsCapabilities",
@@ -749,5 +910,6 @@ __all__ = [
     "ValidationResponse",
     "VoiceDto",
     "VoicesDto",
+    "WebRtcOfferRequest",
     "WebRtcOfferResponse",
 ]

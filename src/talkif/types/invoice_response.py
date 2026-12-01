@@ -88,6 +88,11 @@ class InvoiceResponse(UniversalBaseModel):
     URL to download the invoice PDF
     """
 
+    number: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Invoice number printed on the invoice and its PDF; not set until the invoice is issued
+    """
+
     paid_at: typing_extensions.Annotated[
         typing.Optional[dt.datetime],
         FieldMetadata(alias="paidAt"),

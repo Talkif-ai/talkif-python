@@ -421,6 +421,153 @@ client.billing.get_billing_call_cost_breakdown(
 </dl>
 </details>
 
+<details><summary><code>client.billing.<a href="src/talkif/billing/client.py">get_billing_campaign_cost_breakdown</a>(...) -> CampaignCostBreakdownResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns the total cost of a campaign's calls with a per-call summary.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.billing.get_billing_campaign_cost_breakdown(
+    campaign_id="campaignId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**campaign_id:** `str` — Campaign ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.billing.<a href="src/talkif/billing/client.py">get_phone_cost_breakdown</a>(...) -> PhoneCostBreakdownResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns everything billed for a phone number: the purchase and every
+monthly rental.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.billing.get_phone_cost_breakdown(
+    phone_id="phoneId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**phone_id:** `str` — Phone number ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.billing.<a href="src/talkif/billing/client.py">list_invoices</a>(...) -> InvoiceListResponse</code></summary>
 <dl>
 <dd>
@@ -665,7 +812,9 @@ client.billing.get_transaction_history()
 <dd>
 
 Public endpoint — no authentication required.
-Returns telephony rates, phone number pricing, and recording storage pricing.
+Returns telephony rates, the platform fee, phone number and recording
+storage pricing, account limits, and monthly plans and the launch offer
+while they are on sale.
 
 LLM/STT/TTS pricing is served by `GET /api/v1/models/*` with richer data
 (capabilities, languages, use-case filtering).
@@ -732,7 +881,7 @@ client.billing.get_public_pricing()
 <dl>
 <dd>
 
-Returns the account's calls, newest first, with optional filters. Use `status` to narrow to live calls (for example `in_progress`), `flowId` / `campaignId` / `contactId` to scope by resource, and `startDate` / `endDate` for a time window.
+Returns the account's calls, newest first, with optional filters. Use `status` to narrow to live calls (for example `inprogress`), `flowId` / `campaignId` / `contactId` to scope by resource, and `startDate` / `endDate` for a time window.
 </dd>
 </dl>
 </dd>
@@ -941,7 +1090,7 @@ SECURITY: Verifies account access, phone ownership, provider ownership, flow own
 
 Returns:
 - 201 Created: Call initiated immediately (capacity available)
-- 202 Accepted: Call queued for later processing (at capacity/rate limited)
+- 202 Accepted: Call queued for later processing (system busy)
 </dd>
 </dl>
 </dd>
@@ -1017,22 +1166,6 @@ client.calls.make_call(
 <dl>
 <dd>
 
-**campaign_contact_id:** `typing.Optional[str]` — Campaign contact ID for per-contact status tracking
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**campaign_id:** `typing.Optional[str]` — Campaign ID if this call is part of a bulk campaign
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
 **contact_id:** `typing.Optional[str]` — Contact ID to associate with this call
     
 </dd>
@@ -1049,7 +1182,10 @@ client.calls.make_call(
 <dl>
 <dd>
 
-**metadata:** `typing.Optional[typing.Dict[str, typing.Any]]` — Additional metadata to attach to the call
+**metadata:** `typing.Optional[typing.Dict[str, typing.Any]]` 
+
+Additional metadata to attach to the call. Key names the platform
+reserves for its own use are dropped.
     
 </dd>
 </dl>
@@ -1057,7 +1193,952 @@ client.calls.make_call(
 <dl>
 <dd>
 
-**source:** `typing.Optional[CallSource]` 
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="src/talkif/calls/client.py">list_call_actions</a>(...) -> CallActionListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+What people still have to do after the account's calls, most important
+first, then newest first. Lists open actions unless `status` says otherwise.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.calls.list_call_actions()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**status:** `typing.Optional[ActionStatus]` — Which actions to list (default: open)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**importance:** `typing.Optional[ActionImportance]` — Only actions of this importance
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` — Maximum number of items to return (default: 20, max: 100)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**offset:** `typing.Optional[int]` — Number of items to skip (default: 0)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="src/talkif/calls/client.py">update_call_action</a>(...) -> CallAction</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Marks an action done or dismissed, or reopens it.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.calls.update_call_action(
+    action_id="actionId",
+    status="open",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**action_id:** `str` — Action ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**status:** `ActionStatus` — The new status; `open` reopens a closed action
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="src/talkif/calls/client.py">list_active_calls</a>(...) -> CallListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns the account's calls that are still live (queued, ringing or in
+progress), newest first.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.calls.list_active_calls()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` — Max items to return (1-100, default 10)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**offset:** `typing.Optional[int]` — Items to skip (default 0)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="src/talkif/calls/client.py">list_call_history</a>(...) -> CallListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Same result as `GET /api/v1/calls`: the account's calls, newest first,
+with the same filters. Prefer `GET /api/v1/calls` in new integrations.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.calls.list_call_history()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` — Maximum number of items to return (default: 20, max: 100)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**offset:** `typing.Optional[int]` — Number of items to skip for pagination (default: 0)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**start_date:** `typing.Optional[datetime.datetime]` — Only include calls after this timestamp (inclusive)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**end_date:** `typing.Optional[datetime.datetime]` — Only include calls before this timestamp (inclusive)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**status:** `typing.Optional[CallStatus]` — Filter by call status
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**direction:** `typing.Optional[CallDirection]` — Filter by call direction
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**source:** `typing.Optional[CallSource]` — Filter by call source (direct, scheduled, campaign)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**phone_number:** `typing.Optional[str]` — Filter by phone number — matches either the from or to number (E.164)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**is_lead:** `typing.Optional[bool]` — Filter by whether the call was triggered by a Meta lead form (true = lead-driven only)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**flow_id:** `typing.Optional[str]` — Filter by flow ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contact_id:** `typing.Optional[str]` — Filter by contact ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**schedule_id:** `typing.Optional[str]` — Filter by schedule ID (for scheduled calls)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**campaign_id:** `typing.Optional[str]` — Filter by campaign ID (for campaign calls)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**provider_type:** `typing.Optional[CallProviderType]` — Filter by telephony provider type (channel)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**search:** `typing.Optional[str]` 
+
+Free-text search across the contact name and the raw from/to phone
+numbers (case-insensitive substring). Matches calls to/from numbers that
+were never saved as contacts.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**sort_by:** `typing.Optional[CallSortField]` — Field to sort results by (default: creation time)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**sort_direction:** `typing.Optional[SortDirection]` — Sort direction for `sortBy` (default: desc)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="src/talkif/calls/client.py">create_webrtc_call</a>(...) -> CreateWebRtcCallResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Starts a browser call against the published version of a flow and
+assigns an agent to it. Send the SDP offer next with
+`POST /api/v1/calls/webrtc/{callId}/offer`. To try unpublished changes,
+use `POST /api/v1/calls/webrtc/test`. The call is billed like any other
+call and needs a positive balance.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.calls.create_webrtc_call(
+    flow_id="550e8400-e29b-41d4-a716-446655440000",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**flow_id:** `str` — Flow ID to use for the AI conversation
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**metadata:** `typing.Optional[typing.Dict[str, typing.Any]]` 
+
+Additional metadata to attach to the call. Key names the platform
+reserves for its own use are dropped.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="src/talkif/calls/client.py">get_webrtc_ice_servers</a>() -> IceServersResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns STUN/TURN servers with short-lived credentials issued for this
+request. Fetch them before creating the peer connection and fetch new ones
+for each call; they stop working after `ttl` seconds.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.calls.get_webrtc_ice_servers()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="src/talkif/calls/client.py">create_webrtc_test_call</a>(...) -> CreateWebRtcCallResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Starts a browser call that runs the flow definition sent in the request
+instead of the published version, so changes can be tried before
+publishing. The definition is validated first. The call is recorded with
+version `draft` and billed like any other call.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif, FlowDefinition, AgentDefinition, ServiceDefinition
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.calls.create_webrtc_test_call(
+    definition=FlowDefinition(
+        initial_node="main_agent_1",
+        nodes={
+            "key": AgentDefinition(
+                name="Appointment Reminder",
+                type="main_agent",
+            )
+        },
+        services=ServiceDefinition(),
+    ),
+    flow_id="550e8400-e29b-41d4-a716-446655440000",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**definition:** `FlowDefinition` — Flow definition to run instead of the published version
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**flow_id:** `str` — Flow ID to test with a draft definition
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**metadata:** `typing.Optional[typing.Dict[str, typing.Any]]` 
+
+Additional metadata to attach to the call. Key names the platform
+reserves for its own use are dropped.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="src/talkif/calls/client.py">get_webrtc_call</a>(...) -> CallResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns the current state of a browser call.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.calls.get_webrtc_call(
+    call_id="callId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**call_id:** `str` — Call ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="src/talkif/calls/client.py">cancel_webrtc_call</a>(...)</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Gives up a browser call before its SDP offer was sent, for example when
+the caller leaves the call screen. The agent reserved for the call is
+released at once and the call ends as `canceled`; an agent that never
+connected is not billed. A call that already started is hung up, as with
+`POST /api/v1/calls/{callId}/end`. Canceling an ended call does nothing.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.calls.cancel_webrtc_call(
+    call_id="callId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**call_id:** `str` — Call ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="src/talkif/calls/client.py">relay_webrtc_offer</a>(...) -> WebRtcOfferResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Sends the browser's SDP offer to the call's agent and returns the SDP
+answer.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.calls.relay_webrtc_offer(
+    call_id="callId",
+    sdp="v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\n...",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**call_id:** `str` — Call ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `WebRtcOfferRequest` 
     
 </dd>
 </dl>
@@ -1178,7 +2259,8 @@ Can be used to:
 - Re-analyze calls with updated AI model
 
 Requires the call to be in a terminal state (COMPLETED/FAILED/etc.)
-and have a transcript available.
+and have a transcript available. Refused while the automatic analysis of
+the call is still running (`analysisStatus` on the call details).
 </dd>
 </dl>
 </dd>
@@ -1202,6 +2284,163 @@ client = Talkif(
 )
 
 client.calls.analyze_call(
+    call_id="callId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**call_id:** `str` — Call ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="src/talkif/calls/client.py">get_call_details_full</a>(...) -> CallDetailsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns comprehensive call information including:
+- Basic call data
+- Contact info (name, phone, email, company)
+- Flow info (name, version)
+- Transcript (structured messages with timestamps)
+- AI Analysis (summary, sentiment, intents, topics, action items, outcome)
+- Cost breakdown (LLM, TTS, STT, Telephony with details)
+- Quality metrics (MOS, jitter, latency, packet loss)
+- Timeline events
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.calls.get_call_details_full(
+    call_id="callId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**call_id:** `str` — Call ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="src/talkif/calls/client.py">end_active_call</a>(...) -> CallResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Hangs up a live call immediately. Idempotent: a call that has already
+ended returns its current state without error. The returned status may
+still read as in progress for a moment; the final status follows once
+the carrier confirms the hangup.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.calls.end_active_call(
     call_id="callId",
 )
 
@@ -1468,6 +2707,95 @@ client.calls.get_call_transcript(
 </dl>
 </details>
 
+<details><summary><code>client.calls.<a href="src/talkif/calls/client.py">stream_call_events</a>()</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Opens a WebSocket that streams live call events for the account. Send a
+standard WebSocket upgrade request (`Connection: Upgrade`,
+`Upgrade: websocket`) with your API key in the `Authorization` header; the
+server answers `101 Switching Protocols`. OpenAPI cannot describe the
+messages exchanged after the upgrade, so they are listed here.
+
+**Client → server** (JSON text frames, `type` field):
+- `{"type":"subscribe","call_id":"<uuid>","replay":true}` follows one call;
+  `replay` first sends the call's earlier events, once per call on a
+  connection (a repeated request subscribes without them). Omit `call_id`
+  to follow every call in the account.
+- `{"type":"unsubscribe","call_id":"<uuid>"}` stops following a call (or the
+  account-wide stream when `call_id` is omitted).
+- `{"type":"ping"}`: the server answers `pong`.
+
+**Server → client**: every frame is an envelope
+`{"v":1,"type":"<event>","call_id":"<uuid>","seq":42,"ts":1767225600000,"data":{...}}`.
+`seq` increases by one per frame on a connection, so a gap means frames were
+dropped. Per-call event types: `status`, `error`, `transcript`, `interim`,
+`tts`, `tts_word`, `speech`, `turn`, `node_transition`, `recording`,
+`voicemail`. Account-wide event types: `call.created`, `call.status`,
+`call.ended`. Under backpressure only `interim`, `tts` and `tts_word` frames
+may be dropped. Events of one call can arrive out of order across types;
+do not rely on cross-type ordering.
+
+The server pings every 25 seconds and closes an idle connection after 5
+minutes without any inbound frame.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.calls.stream_call_events()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Campaigns
 <details><summary><code>client.campaigns.<a href="src/talkif/campaigns/client.py">list_campaigns</a>(...) -> CampaignListResponse</code></summary>
 <dl>
@@ -1692,6 +3020,69 @@ client.campaigns.create_campaign(
     
 </dd>
 </dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.campaigns.<a href="src/talkif/campaigns/client.py">campaign_status_counts</a>() -> CampaignStatusCountsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns how many of the account's campaigns are in each status.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.campaigns.campaign_status_counts()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
 
 <dl>
 <dd>
@@ -3077,6 +4468,38 @@ client.contacts.list_contacts()
 <dl>
 <dd>
 
+**sort_by:** `typing.Optional[ContactSortField]` — Field to sort by: name, createdAt (default) or lastContactedAt
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**sort_direction:** `typing.Optional[SortDirection]` — Sort direction: asc or desc (default desc)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**last_contacted_after:** `typing.Optional[str]` — Only contacts last called at or after this time (ISO 8601); never-called contacts are excluded
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**last_contacted_before:** `typing.Optional[str]` — Only contacts last called at or before this time (ISO 8601); never-called contacts are excluded
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
@@ -3248,7 +4671,7 @@ client.contacts.import_contacts(
 <dl>
 <dd>
 
-**file_content:** `str` — Base64-encoded file content (VCF, CSV, or JSON)
+**request:** `ImportRequest` 
     
 </dd>
 </dl>
@@ -3256,31 +4679,75 @@ client.contacts.import_contacts(
 <dl>
 <dd>
 
-**format:** `ImportFormat` — File format of the encoded content
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
 </dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.contacts.<a href="src/talkif/contacts/client.py">preview_import</a>(...) -> ImportResult</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
 
 <dl>
 <dd>
 
-**confirmed:** `typing.Optional[bool]` — Set to true to execute the import; false returns a dry-run preview
-    
+<dl>
+<dd>
+
+Parses and validates an import exactly like `POST /api/v1/contacts/import`
+and reports what would be created, updated or skipped, without saving
+anything.
 </dd>
 </dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
 
 <dl>
 <dd>
 
-**default_country_code:** `typing.Optional[str]` — Default country code for phone numbers without + prefix
-    
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.contacts.preview_import(
+    file_content="Sm9obiBEb2UsKzE1NTUxMjM0NTY3",
+    format="vcf",
+)
+
+```
 </dd>
 </dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
 
 <dl>
 <dd>
 
-**duplicate_strategy:** `typing.Optional[DuplicateStrategy]` — How to handle contacts whose phone number already exists (default: skip)
+<dl>
+<dd>
+
+**request:** `ImportRequest` 
     
 </dd>
 </dl>
@@ -4395,7 +5862,7 @@ client.do_not_call.remove_dnc_entry(
 <dl>
 <dd>
 
-Returns all API error codes and field validation codes with descriptions, HTTP status codes, and categories. Use this to build error reference documentation or implement client-side error handling.
+Returns all API error codes and field validation codes with descriptions, HTTP status codes, and categories. Needs no sign-in.
 </dd>
 </dl>
 </dd>
@@ -4946,7 +6413,7 @@ client.flow_functions.delete_flow_function(
 <dl>
 <dd>
 
-GET /api/v1/flow-templates
+Returns the ready-made voice agent templates every account can start from, in display order, a page at a time: name, slug, description, category, tags and the flow definition. Needs no sign-in.
 </dd>
 </dl>
 </dd>
@@ -5021,6 +6488,168 @@ client.flow_templates.list_system_templates()
 </dl>
 </details>
 
+<details><summary><code>client.flow_templates.<a href="src/talkif/flow_templates/client.py">list_account_templates</a>(...) -> FlowTemplateListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns the templates saved in this account (system templates are listed
+by `GET /api/v1/flow-templates`).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.flow_templates.list_account_templates()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**category:** `typing.Optional[str]` — Filter by category
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` — Page size
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**offset:** `typing.Optional[int]` — Page offset
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.flow_templates.<a href="src/talkif/flow_templates/client.py">delete_account_template</a>(...) -> TemplateDeletedResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Deletes a template saved in this account. Flows created from it are not
+affected.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.flow_templates.delete_account_template(
+    template_id="templateId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**template_id:** `str` — Template ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.flow_templates.<a href="src/talkif/flow_templates/client.py">get_flow_template</a>(...) -> FlowTemplate</code></summary>
 <dl>
 <dd>
@@ -5033,10 +6662,7 @@ client.flow_templates.list_system_templates()
 <dl>
 <dd>
 
-GET /api/v1/flow-templates/:slug
-
-Note: This is a public endpoint that doesn't require auth, but if the user is logged in,
-they can also see their account-specific templates
+Returns one ready-made voice agent template by its slug, with its flow definition. Needs no sign-in.
 </dd>
 </dl>
 </dd>
@@ -5194,6 +6820,121 @@ client.flow_templates.instantiate_template(
 </dl>
 </details>
 
+<details><summary><code>client.flow_templates.<a href="src/talkif/flow_templates/client.py">save_flow_as_template</a>(...) -> FlowTemplate</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Saves the flow's current definition as a template private to this account.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.flow_templates.save_flow_as_template(
+    flow_id="flowId",
+    category="support",
+    name="My Custom Support Flow",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**flow_id:** `str` — Flow ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**category:** `str` — Template category
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `str` — Template name
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**description:** `typing.Optional[str]` — Brief description of the template
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**icon:** `typing.Optional[str]` — Icon identifier or emoji for display
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**tags:** `typing.Optional[typing.List[str]]` — Searchable tags for the template
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Flows
 <details><summary><code>client.flows.<a href="src/talkif/flows/client.py">list_flows</a>(...) -> FlowListResponse</code></summary>
 <dl>
@@ -5257,6 +6998,14 @@ client.flows.list_flows()
 <dd>
 
 **offset:** `typing.Optional[int]` — Items to skip (default 0)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**search:** `typing.Optional[str]` — Case-insensitive text matched against the flow's name, description and tags (max 100 characters)
     
 </dd>
 </dl>
@@ -5452,6 +7201,86 @@ generated from the definition.
 </dl>
 </details>
 
+<details><summary><code>client.flows.<a href="src/talkif/flows/client.py">list_published_flows</a>(...) -> FlowListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns only the account's published flows (the ones a phone number or
+call can use), with their connected phone numbers.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.flows.list_published_flows()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` — Max items to return (1-100, default 20)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**offset:** `typing.Optional[int]` — Items to skip (default 0)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.flows.<a href="src/talkif/flows/client.py">get_flow</a>(...) -> FlowDetailResponse</code></summary>
 <dl>
 <dd>
@@ -5620,6 +7449,19 @@ client.flows.update_flow(
 <dl>
 <dd>
 
+**expected_updated_at:** `typing.Optional[datetime.datetime]` 
+
+Save only if the flow has not changed since you read it: send the
+`updatedAt` from your last read. If anyone saved in between, the update
+is rejected with 409 `flow_version_conflict` and nothing changes.
+Compared to the millisecond. Omit to save unconditionally.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **layout:** `typing.Optional[typing.Dict[str, typing.Any]]` — Visual builder layout. Opaque to the API; stored and returned as-is.
     
 </dd>
@@ -5644,6 +7486,14 @@ client.flows.update_flow(
 <dl>
 <dd>
 
+**post_call_notifications:** `typing.Optional[PostCallNotifications]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **recording_override:** `typing.Optional[str]` — Recording behavior override: "use_account_default", "enabled", or "disabled"
     
 </dd>
@@ -5653,6 +7503,14 @@ client.flows.update_flow(
 <dd>
 
 **tags:** `typing.Optional[typing.List[str]]` — Updated tags for filtering and organization (max 10)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**transcribe_after_transfer:** `typing.Optional[bool]` — Transcribe the rest of a transferred call from the call recording after the agent leaves (off by default; needs recording on; billed per started minute of that audio at the speech-to-text rate)
     
 </dd>
 </dl>
@@ -5750,6 +7608,80 @@ client = Talkif(
 )
 
 client.flows.delete_flow(
+    flow_id="flowId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**flow_id:** `str` — Flow ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.flows.<a href="src/talkif/flows/client.py">duplicate_flow</a>(...) -> FlowDetailResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Creates a copy of the flow as a new draft. The copy has no connected
+phone numbers.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.flows.duplicate_flow(
     flow_id="flowId",
 )
 
@@ -5966,6 +7898,173 @@ client.flows.rollback_flow(
 </dl>
 </details>
 
+<details><summary><code>client.flows.<a href="src/talkif/flows/client.py">change_status</a>(...) -> FlowDetailResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Moves the flow to another lifecycle status (for example archiving it).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.flows.change_status(
+    flow_id="flowId",
+    status="DRAFT",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**flow_id:** `str` — Flow ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**status:** `FlowStatus` — Target status to transition the flow to
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.flows.<a href="src/talkif/flows/client.py">update_tags</a>(...) -> FlowDetailResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Replaces the flow's tags with the given list.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.flows.update_tags(
+    flow_id="flowId",
+    tags=[
+        "healthcare",
+        "scheduling"
+    ],
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**flow_id:** `str` — Flow ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**tags:** `typing.List[str]` — List of tags to assign to the flow (max 10, replaces existing tags)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.flows.<a href="src/talkif/flows/client.py">validate_flow</a>(...) -> ValidationResponse</code></summary>
 <dl>
 <dd>
@@ -6134,7 +8233,7 @@ client.flows.get_flow_version(
 <dl>
 <dd>
 
-GET /api/v1/models
+Returns every text-to-speech, speech-to-text and language model provider with its models and their prices, optionally for one use case. Needs no sign-in.
 </dd>
 </dl>
 </dd>
@@ -6348,8 +8447,7 @@ client.ai_models.list_tts_voices()
 </dl>
 </details>
 
-## Accounts
-<details><summary><code>client.accounts.<a href="src/talkif/accounts/client.py">get_permissions</a>() -> PermissionsResponse</code></summary>
+<details><summary><code>client.ai_models.<a href="src/talkif/ai_models/client.py">list_default_tts_voices</a>() -> VoicesDto</code></summary>
 <dl>
 <dd>
 
@@ -6361,8 +8459,8 @@ client.ai_models.list_tts_voices()
 <dl>
 <dd>
 
-Your role in the account and the permissions it grants, for showing or
-hiding actions. The server enforces them regardless.
+Returns up to 100 premade ElevenLabs voices that every account can use
+without adding them first.
 </dd>
 </dl>
 </dd>
@@ -6385,71 +8483,7 @@ client = Talkif(
     environment=TalkifEnvironment.PRODUCTION,
 )
 
-client.accounts.get_permissions()
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.accounts.<a href="src/talkif/accounts/client.py">get_roles</a>() -> RolesResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Every built-in role with the permissions it grants in the selected
-account, for showing what each role may do.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from talkif import Talkif
-from talkif.environment import TalkifEnvironment
-
-client = Talkif(
-    token="<token>",
-    environment=TalkifEnvironment.PRODUCTION,
-)
-
-client.accounts.get_roles()
+client.ai_models.list_default_tts_voices()
 
 ```
 </dd>
@@ -6514,6 +8548,86 @@ client = Talkif(
 )
 
 client.phone_numbers.list_phone_numbers()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` — Max items to return
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**offset:** `typing.Optional[int]` — Items to skip
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.phone_numbers.<a href="src/talkif/phone_numbers/client.py">get_owned_numbers</a>(...) -> PhoneNumberListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns the account's active and pending phone numbers (released numbers
+are excluded), with their connected flows.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.phone_numbers.get_owned_numbers()
 
 ```
 </dd>
@@ -6823,23 +8937,9 @@ client.phone_numbers.list_available_numbers(
 </dl>
 </details>
 
-<details><summary><code>client.phone_numbers.<a href="src/talkif/phone_numbers/client.py">list_available_countries</a>(...)</code></summary>
+<details><summary><code>client.phone_numbers.<a href="src/talkif/phone_numbers/client.py">list_available_countries</a>(...) -> AvailableCountriesResponse</code></summary>
 <dl>
 <dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-GET /api/v1/phone/numbers/twilio/available-countries
-</dd>
-</dl>
-</dd>
-</dl>
 
 #### 🔌 Usage
 
@@ -6899,20 +8999,6 @@ client.phone_numbers.list_available_countries(
 <details><summary><code>client.phone_numbers.<a href="src/talkif/phone_numbers/client.py">get_pricing</a>(...) -> PhoneNumberPricing</code></summary>
 <dl>
 <dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-GET /api/v1/phone/numbers/twilio/pricing
-</dd>
-</dl>
-</dd>
-</dl>
 
 #### 🔌 Usage
 
@@ -6989,6 +9075,15 @@ client.phone_numbers.get_pricing(
 
 <dl>
 <dd>
+
+An account can hold a limited number of rented phone numbers
+(`phone_number_limit_reached`, higher once the account has made a payment)
+and buy only a few per 24 hours (`phone_purchase_rate_limited`). Trial and
+other free credit pays for numbers only after the first payment, except one
+number in a plan's free first month.
+
+Buying needs the account owner signed in to the dashboard: an API key gets
+`api_key_not_allowed`.
 
 POST /api/v1/phone/numbers/twilio/purchase
 </dd>
@@ -7266,6 +9361,83 @@ client = Talkif(
 )
 
 client.phone_numbers.release_phone_number(
+    id="id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**id:** `str` — Phone number ID
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.phone_numbers.<a href="src/talkif/phone_numbers/client.py">get_phone_number_usage</a>(...) -> PhoneNumberUsage</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns the flow that answers inbound calls to the number, the Meta lead
+form mappings that use it as caller ID, and the unfinished campaigns and
+call schedules that dial from it. `canRelease` is `false` while a Meta lead
+form mapping uses the number: delete those mappings or point them at another
+number before releasing it.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.phone_numbers.get_phone_number_usage(
     id="id",
 )
 
@@ -7620,7 +9792,7 @@ client.phone_providers.get_provider(
 </details>
 
 ## PublicCalls
-<details><summary><code>client.public_calls.<a href="src/talkif/public_calls/client.py">create_call</a>() -> CreateWebRtcCallResponse</code></summary>
+<details><summary><code>client.public_calls.<a href="src/talkif/public_calls/client.py">create_call</a>() -> PublicCreateCallResponse</code></summary>
 <dl>
 <dd>
 
@@ -7694,6 +9866,12 @@ client.public_calls.create_call()
 
 <dl>
 <dd>
+
+The STUN and TURN servers of the session's call, with credentials valid
+for the call's maximum duration. Every request for the same call returns
+the same servers (with the time they have left); the create-call response
+carries them as well. A request sent while the call is still being created
+waits a few seconds for it. A session without a live call gets `conflict`.
 
 GET /api/v1/public/calls/ice-servers
 </dd>
@@ -7973,7 +10151,7 @@ client.public_calls.end_call(
 </dl>
 </details>
 
-<details><summary><code>client.public_calls.<a href="src/talkif/public_calls/client.py">relay_offer</a>(...) -> WebRtcOfferResponse</code></summary>
+<details><summary><code>client.public_calls.<a href="src/talkif/public_calls/client.py">relay_offer</a>(...) -> PublicOfferResponse</code></summary>
 <dl>
 <dd>
 
@@ -8035,23 +10213,7 @@ client.public_calls.relay_offer(
 <dl>
 <dd>
 
-**sdp:** `str` — WebRTC SDP offer string
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**ice_servers:** `typing.Optional[typing.List[IceServerEntry]]` — ICE servers to forward to the bot for WebRTC connection
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**use_smart_turn:** `typing.Optional[bool]` — Whether to use smart TURN server selection
+**request:** `WebRtcOfferRequest` 
     
 </dd>
 </dl>
@@ -9926,6 +12088,83 @@ client.transfers.list_members()
 
 <dl>
 <dd>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.transfers.<a href="src/talkif/transfers/client.py">get_transfer_member_stats</a>(...) -> TransferMemberStatsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+How the people of your team handled transferred calls over a period: per
+person and for the team, how many times a transfer rang them, how many
+they answered, declined or missed, the median time to answer, and the
+live calls they listened in on or took over. Every member of your
+organization is listed, also without activity; anyone else rung in this
+account during the period (for example someone who has left) follows,
+without `memberId`. Days are UTC days.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.transfers.get_transfer_member_stats()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**period:** `typing.Optional[TransferStatsPeriod]` — `today`, `7d` or `30d` (default: `today`); days are UTC days
+    
+</dd>
+</dl>
 
 <dl>
 <dd>

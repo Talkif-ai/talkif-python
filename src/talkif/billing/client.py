@@ -8,12 +8,14 @@ from ..types.analytics_cost_breakdown_response import AnalyticsCostBreakdownResp
 from ..types.balance_summary_response import BalanceSummaryResponse
 from ..types.balance_transaction_list_response import BalanceTransactionListResponse
 from ..types.call_cost_breakdown_response import CallCostBreakdownResponse
+from ..types.campaign_cost_breakdown_response import CampaignCostBreakdownResponse
 from ..types.charge_detail_response import ChargeDetailResponse
 from ..types.charge_list_response import ChargeListResponse
 from ..types.charge_status import ChargeStatus
 from ..types.charge_type_db import ChargeTypeDb
 from ..types.invoice_list_response import InvoiceListResponse
 from ..types.invoice_response import InvoiceResponse
+from ..types.phone_cost_breakdown_response import PhoneCostBreakdownResponse
 from ..types.public_pricing_response import PublicPricingResponse
 from .raw_client import AsyncRawBillingClient, RawBillingClient
 
@@ -245,6 +247,73 @@ class BillingClient:
         _response = self._raw_client.get_billing_call_cost_breakdown(call_id, request_options=request_options)
         return _response.data
 
+    def get_billing_campaign_cost_breakdown(
+        self, campaign_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> CampaignCostBreakdownResponse:
+        """
+        Returns the total cost of a campaign's calls with a per-call summary.
+
+        Parameters
+        ----------
+        campaign_id : str
+            Campaign ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CampaignCostBreakdownResponse
+            Campaign cost breakdown
+
+        Examples
+        --------
+        from talkif import Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        client.billing.get_billing_campaign_cost_breakdown(
+            campaign_id="campaignId",
+        )
+        """
+        _response = self._raw_client.get_billing_campaign_cost_breakdown(campaign_id, request_options=request_options)
+        return _response.data
+
+    def get_phone_cost_breakdown(
+        self, phone_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> PhoneCostBreakdownResponse:
+        """
+        Returns everything billed for a phone number: the purchase and every
+        monthly rental.
+
+        Parameters
+        ----------
+        phone_id : str
+            Phone number ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PhoneCostBreakdownResponse
+            Phone cost breakdown
+
+        Examples
+        --------
+        from talkif import Talkif
+
+        client = Talkif(
+            token="YOUR_TOKEN",
+        )
+        client.billing.get_phone_cost_breakdown(
+            phone_id="phoneId",
+        )
+        """
+        _response = self._raw_client.get_phone_cost_breakdown(phone_id, request_options=request_options)
+        return _response.data
+
     def list_invoices(
         self,
         *,
@@ -359,7 +428,9 @@ class BillingClient:
     def get_public_pricing(self, *, request_options: typing.Optional[RequestOptions] = None) -> PublicPricingResponse:
         """
         Public endpoint — no authentication required.
-        Returns telephony rates, phone number pricing, and recording storage pricing.
+        Returns telephony rates, the platform fee, phone number and recording
+        storage pricing, account limits, and monthly plans and the launch offer
+        while they are on sale.
 
         LLM/STT/TTS pricing is served by `GET /api/v1/models/*` with richer data
         (capabilities, languages, use-case filtering).
@@ -656,6 +727,91 @@ class AsyncBillingClient:
         _response = await self._raw_client.get_billing_call_cost_breakdown(call_id, request_options=request_options)
         return _response.data
 
+    async def get_billing_campaign_cost_breakdown(
+        self, campaign_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> CampaignCostBreakdownResponse:
+        """
+        Returns the total cost of a campaign's calls with a per-call summary.
+
+        Parameters
+        ----------
+        campaign_id : str
+            Campaign ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CampaignCostBreakdownResponse
+            Campaign cost breakdown
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import AsyncTalkif
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.billing.get_billing_campaign_cost_breakdown(
+                campaign_id="campaignId",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get_billing_campaign_cost_breakdown(
+            campaign_id, request_options=request_options
+        )
+        return _response.data
+
+    async def get_phone_cost_breakdown(
+        self, phone_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> PhoneCostBreakdownResponse:
+        """
+        Returns everything billed for a phone number: the purchase and every
+        monthly rental.
+
+        Parameters
+        ----------
+        phone_id : str
+            Phone number ID
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PhoneCostBreakdownResponse
+            Phone cost breakdown
+
+        Examples
+        --------
+        import asyncio
+
+        from talkif import AsyncTalkif
+
+        client = AsyncTalkif(
+            token="YOUR_TOKEN",
+        )
+
+
+        async def main() -> None:
+            await client.billing.get_phone_cost_breakdown(
+                phone_id="phoneId",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get_phone_cost_breakdown(phone_id, request_options=request_options)
+        return _response.data
+
     async def list_invoices(
         self,
         *,
@@ -796,7 +952,9 @@ class AsyncBillingClient:
     ) -> PublicPricingResponse:
         """
         Public endpoint — no authentication required.
-        Returns telephony rates, phone number pricing, and recording storage pricing.
+        Returns telephony rates, the platform fee, phone number and recording
+        storage pricing, account limits, and monthly plans and the launch offer
+        while they are on sale.
 
         LLM/STT/TTS pricing is served by `GET /api/v1/models/*` with richer data
         (capabilities, languages, use-case filtering).

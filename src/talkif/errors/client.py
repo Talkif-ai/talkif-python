@@ -25,7 +25,7 @@ class ErrorsClient:
 
     def error_catalog(self, *, request_options: typing.Optional[RequestOptions] = None) -> ErrorCatalogResponse:
         """
-        Returns all API error codes and field validation codes with descriptions, HTTP status codes, and categories. Use this to build error reference documentation or implement client-side error handling.
+        Returns all API error codes and field validation codes with descriptions, HTTP status codes, and categories. Needs no sign-in.
 
         Parameters
         ----------
@@ -67,7 +67,7 @@ class AsyncErrorsClient:
 
     async def error_catalog(self, *, request_options: typing.Optional[RequestOptions] = None) -> ErrorCatalogResponse:
         """
-        Returns all API error codes and field validation codes with descriptions, HTTP status codes, and categories. Use this to build error reference documentation or implement client-side error handling.
+        Returns all API error codes and field validation codes with descriptions, HTTP status codes, and categories. Needs no sign-in.
 
         Parameters
         ----------

@@ -37,8 +37,10 @@ from ..types.transfer_app_delivery_result import TransferAppDeliveryResult
 from ..types.transfer_destination import TransferDestination
 from ..types.transfer_destination_list_response import TransferDestinationListResponse
 from ..types.transfer_member_list_response import TransferMemberListResponse
+from ..types.transfer_member_stats_response import TransferMemberStatsResponse
 from ..types.transfer_offer import TransferOffer
 from ..types.transfer_offer_accept_response import TransferOfferAcceptResponse
+from ..types.transfer_stats_period import TransferStatsPeriod
 from pydantic import ValidationError
 
 # this is used as the default value for optional parameters
@@ -1688,6 +1690,116 @@ class RawTransfersClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def get_transfer_member_stats(
+        self,
+        *,
+        period: typing.Optional[TransferStatsPeriod] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[TransferMemberStatsResponse]:
+        """
+        How the people of your team handled transferred calls over a period: per
+        person and for the team, how many times a transfer rang them, how many
+        they answered, declined or missed, the median time to answer, and the
+        live calls they listened in on or took over. Every member of your
+        organization is listed, also without activity; anyone else rung in this
+        account during the period (for example someone who has left) follows,
+        without `memberId`. Days are UTC days.
+
+        Parameters
+        ----------
+        period : typing.Optional[TransferStatsPeriod]
+            `today`, `7d` or `30d` (default: `today`); days are UTC days
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[TransferMemberStatsResponse]
+            Team transfer stats over the period
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            "api/v1/transfers/members/stats",
+            method="GET",
+            params={
+                "period": period,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    TransferMemberStatsResponse,
+                    parse_obj_as(
+                        type_=TransferMemberStatsResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 401:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
@@ -4507,6 +4619,116 @@ class AsyncRawTransfersClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def get_transfer_member_stats(
+        self,
+        *,
+        period: typing.Optional[TransferStatsPeriod] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[TransferMemberStatsResponse]:
+        """
+        How the people of your team handled transferred calls over a period: per
+        person and for the team, how many times a transfer rang them, how many
+        they answered, declined or missed, the median time to answer, and the
+        live calls they listened in on or took over. Every member of your
+        organization is listed, also without activity; anyone else rung in this
+        account during the period (for example someone who has left) follows,
+        without `memberId`. Days are UTC days.
+
+        Parameters
+        ----------
+        period : typing.Optional[TransferStatsPeriod]
+            `today`, `7d` or `30d` (default: `today`); days are UTC days
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[TransferMemberStatsResponse]
+            Team transfer stats over the period
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            "api/v1/transfers/members/stats",
+            method="GET",
+            params={
+                "period": period,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    TransferMemberStatsResponse,
+                    parse_obj_as(
+                        type_=TransferMemberStatsResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 401:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),

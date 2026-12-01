@@ -8,6 +8,7 @@ import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
 from .connected_phone_summary import ConnectedPhoneSummary
+from .flow_connectors import FlowConnectors
 from .flow_status import FlowStatus
 from .flow_version_summary import FlowVersionSummary
 
@@ -50,6 +51,7 @@ class FlowResponse(UniversalBaseModel):
     Phone numbers currently connected to this flow
     """
 
+    connectors: typing.Optional[FlowConnectors] = None
     created_at: typing_extensions.Annotated[
         dt.datetime,
         FieldMetadata(alias="createdAt"),

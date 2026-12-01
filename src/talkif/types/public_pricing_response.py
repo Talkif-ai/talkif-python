@@ -7,16 +7,36 @@ import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
 from .pricing_entry import PricingEntry
+from .public_launch_offer import PublicLaunchOffer
+from .public_limit_level import PublicLimitLevel
 from .public_phone_number_pricing import PublicPhoneNumberPricing
+from .public_plans import PublicPlans
+from .public_top_up import PublicTopUp
+from .rate_info import RateInfo
 from .recording_storage_pricing import RecordingStoragePricing
 
 
 class PublicPricingResponse(UniversalBaseModel):
     """
-    Public pricing response for telephony, phone numbers, and storage
+    Public pricing response: telephony, the platform fee, phone numbers,
+    storage, account limits, and monthly plans and offers while on sale
 
     LLM/STT/TTS pricing is served by `/api/v1/models/*` with richer data
     (capabilities, languages, use-case filtering).
+    """
+
+    launch_offer: typing_extensions.Annotated[
+        typing.Optional[PublicLaunchOffer], FieldMetadata(alias="launchOffer"), pydantic.Field(alias="launchOffer")
+    ] = None
+    limit_levels: typing_extensions.Annotated[
+        typing.List[PublicLimitLevel],
+        FieldMetadata(alias="limitLevels"),
+        pydantic.Field(
+            alias="limitLevels", description="Account limits by payments in the last 30 days, lowest level first"
+        ),
+    ]
+    """
+    Account limits by payments in the last 30 days, lowest level first
     """
 
     phone_numbers: typing_extensions.Annotated[
@@ -28,6 +48,10 @@ class PublicPricingResponse(UniversalBaseModel):
     Phone number purchase and rental pricing
     """
 
+    plans: typing.Optional[PublicPlans] = None
+    platform_fee: typing_extensions.Annotated[
+        typing.Optional[RateInfo], FieldMetadata(alias="platformFee"), pydantic.Field(alias="platformFee")
+    ] = None
     recording_storage: typing_extensions.Annotated[
         RecordingStoragePricing,
         FieldMetadata(alias="recordingStorage"),
@@ -40,6 +64,13 @@ class PublicPricingResponse(UniversalBaseModel):
     telephony: typing.List[PricingEntry] = pydantic.Field()
     """
     Telephony provider rates (per-minute pricing)
+    """
+
+    top_up: typing_extensions.Annotated[
+        PublicTopUp, FieldMetadata(alias="topUp"), pydantic.Field(alias="topUp", description="Pay-as-you-go top-ups")
+    ]
+    """
+    Pay-as-you-go top-ups
     """
 
     if IS_PYDANTIC_V2:

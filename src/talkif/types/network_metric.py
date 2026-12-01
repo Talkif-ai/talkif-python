@@ -6,29 +6,26 @@ import pydantic
 import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
-from .account_role import AccountRole
+from .quality_level import QualityLevel
 
 
-class PermissionsResponse(UniversalBaseModel):
+class NetworkMetric(UniversalBaseModel):
     """
-    What the caller may do in the selected account.
+    Network metric measurement (jitter or latency)
     """
 
-    account_id: typing_extensions.Annotated[
-        str, FieldMetadata(alias="accountId"), pydantic.Field(alias="accountId", description="The selected account")
+    rating: QualityLevel = pydantic.Field()
+    """
+    Quality rating for this metric
+    """
+
+    value_ms: typing_extensions.Annotated[
+        int,
+        FieldMetadata(alias="valueMs"),
+        pydantic.Field(alias="valueMs", description="Measured value in milliseconds"),
     ]
     """
-    The selected account
-    """
-
-    permissions: typing.List[str] = pydantic.Field()
-    """
-    Permissions you hold, as `resource:read` / `resource:write`
-    """
-
-    role: AccountRole = pydantic.Field()
-    """
-    Your role in it: `owner`, `admin`, `member` or `agent`
+    Measured value in milliseconds
     """
 
     if IS_PYDANTIC_V2:
