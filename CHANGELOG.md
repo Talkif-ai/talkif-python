@@ -10,6 +10,10 @@ version is below 1.0.0, a minor release may contain breaking changes; they are l
 
 ## [Unreleased]
 
+### Documentation
+
+- README: AI agents (Claude Code, Cursor or another MCP client) are pointed to the Talkif MCP server instead of the SDK, with a link to [MCP server](https://docs.talkif.ai/integrate/mcp). Removed the outdated "pre-release, not published" note.
+
 ## [0.4.0] — 2026-12-01
 
 Generated from the API as it runs in production on 2026-12-01.
