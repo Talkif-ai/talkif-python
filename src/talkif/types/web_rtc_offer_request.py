@@ -28,7 +28,9 @@ class WebRtcOfferRequest(UniversalBaseModel):
 
     sdp: str = pydantic.Field()
     """
-    WebRTC SDP offer string
+    WebRTC SDP offer string: at most 16 KB, with an audio section and a
+    DTLS fingerprint, as every browser makes it. Any other text is refused
+    with 400 and the call still takes a correct offer.
     """
 
     use_smart_turn: typing_extensions.Annotated[

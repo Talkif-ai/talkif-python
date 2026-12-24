@@ -80,6 +80,22 @@ class AgentDefinition(UniversalBaseModel):
     """
 
     prompt: typing.Optional[PromptReference] = None
+    speak_before_tools: typing_extensions.Annotated[
+        typing.Optional[bool],
+        FieldMetadata(alias="speakBeforeTools"),
+        pydantic.Field(
+            alias="speakBeforeTools",
+            description="Speak before using tools. When on, the agent tells the caller in one\nshort sentence what it is doing before a tool that looks something up\nor takes time (webhooks, MCP tools, connectors), so the line is not\nsilent. Instant steps (moving to another agent, ending the call) are\nnot announced. Default: on. Set `false` to turn it off.",
+        ),
+    ] = None
+    """
+    Speak before using tools. When on, the agent tells the caller in one
+    short sentence what it is doing before a tool that looks something up
+    or takes time (webhooks, MCP tools, connectors), so the line is not
+    silent. Instant steps (moving to another agent, ending the call) are
+    not announced. Default: on. Set `false` to turn it off.
+    """
+
     system_prompt: typing_extensions.Annotated[
         typing.Optional[str],
         FieldMetadata(alias="systemPrompt"),

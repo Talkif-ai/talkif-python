@@ -53,7 +53,9 @@ class RequestSchema(UniversalBaseModel):
 
     url: str = pydantic.Field()
     """
-    URL. May contain `{paramName}` placeholders matching keys in `pathParams.properties`.
+    Absolute `http://` or `https://` URL, at most 2048 characters. May
+    contain `{paramName}` placeholders matching keys in
+    `pathParams.properties`, in the path only (never in the host).
     """
 
     if IS_PYDANTIC_V2:

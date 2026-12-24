@@ -212,7 +212,9 @@ class PublicCallsClient:
             Call ID
 
         sdp : str
-            WebRTC SDP offer string
+            WebRTC SDP offer string: at most 16 KB, with an audio section and a
+            DTLS fingerprint, as every browser makes it. Any other text is refused
+            with 400 and the call still takes a correct offer.
 
         ice_servers : typing.Optional[typing.Sequence[IceServerEntry]]
             Ignored; the agent uses ICE servers Talkif issues for it (accepted so older clients keep working)
@@ -482,7 +484,9 @@ class AsyncPublicCallsClient:
             Call ID
 
         sdp : str
-            WebRTC SDP offer string
+            WebRTC SDP offer string: at most 16 KB, with an audio section and a
+            DTLS fingerprint, as every browser makes it. Any other text is refused
+            with 400 and the call still takes a correct offer.
 
         ice_servers : typing.Optional[typing.Sequence[IceServerEntry]]
             Ignored; the agent uses ICE servers Talkif issues for it (accepted so older clients keep working)
