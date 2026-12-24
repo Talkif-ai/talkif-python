@@ -10,6 +10,25 @@ version is below 1.0.0, a minor release may contain breaking changes; they are l
 
 ## [Unreleased]
 
+## [0.5.0]
+
+Generated from the API as it runs in production on 2026-12-24.
+
+### Added
+
+- Billing: every charge type the charge history can be filtered by, with its name (`GET /billing/charge-types`, `billing.list_charge_types`).
+- Call details: `carrier`, the phone carrier's own answer to a call attempt (SIP code, release cause, whether the phone rang), and the failure code `carrier_rejected`.
+- Campaign contacts: `skip_reason` and `last_attempt_at`.
+- Flow versions: `published_by_name` and `change_count`. Phone numbers: the `flow_version` a number is pinned to.
+- Flow definitions: `speak_before_tools` on an agent.
+- Web calls: an unusable SDP offer is a `BadRequestError` (400).
+- Error codes `daily_budget_reached` and `mcp_tool_try_limited`.
+
+### Changed
+
+- **Breaking:** `billing.list_charges` takes `start_date` and `end_date` as `datetime.datetime` (were strings).
+- Descriptions: an agent's actions are `tts_say` and `wait` only; an empty string clears a contact field; a function URL is absolute, with placeholders in the path only; the services a cost breakdown can list.
+
 ### Documentation
 
 - README: AI agents (Claude Code, Cursor or another MCP client) are pointed to the Talkif MCP server instead of the SDK, with a link to [MCP server](https://docs.talkif.ai/integrate/mcp). Removed the outdated "pre-release, not published" note.
