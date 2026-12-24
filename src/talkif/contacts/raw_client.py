@@ -994,10 +994,10 @@ class RawContactsClient:
         address : typing.Optional[ContactAddress]
 
         company : typing.Optional[str]
-            Company or organization name
+            Company or organization name. An empty string clears it
 
         email : typing.Optional[str]
-            Email address
+            Email address. An empty string clears it
 
         interests : typing.Optional[typing.Sequence[str]]
             Contact interests or topics (max 50)
@@ -1009,10 +1009,10 @@ class RawContactsClient:
             Full name of the contact (1-255 characters)
 
         notes : typing.Optional[str]
-            Free-text notes (max 5000 characters)
+            Free-text notes (max 5000 characters). Replaces the stored notes; an empty string clears them
 
         occupation : typing.Optional[str]
-            Job title or occupation
+            Job title or occupation. An empty string clears it
 
         primary_phone : typing.Optional[str]
             Primary phone number in E.164 format
@@ -1024,7 +1024,7 @@ class RawContactsClient:
             Tags for categorization (max 50)
 
         timezone : typing.Optional[str]
-            IANA timezone identifier
+            IANA timezone identifier. An empty string clears it
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -2646,10 +2646,10 @@ class AsyncRawContactsClient:
         address : typing.Optional[ContactAddress]
 
         company : typing.Optional[str]
-            Company or organization name
+            Company or organization name. An empty string clears it
 
         email : typing.Optional[str]
-            Email address
+            Email address. An empty string clears it
 
         interests : typing.Optional[typing.Sequence[str]]
             Contact interests or topics (max 50)
@@ -2661,10 +2661,10 @@ class AsyncRawContactsClient:
             Full name of the contact (1-255 characters)
 
         notes : typing.Optional[str]
-            Free-text notes (max 5000 characters)
+            Free-text notes (max 5000 characters). Replaces the stored notes; an empty string clears them
 
         occupation : typing.Optional[str]
-            Job title or occupation
+            Job title or occupation. An empty string clears it
 
         primary_phone : typing.Optional[str]
             Primary phone number in E.164 format
@@ -2676,7 +2676,7 @@ class AsyncRawContactsClient:
             Tags for categorization (max 50)
 
         timezone : typing.Optional[str]
-            IANA timezone identifier
+            IANA timezone identifier. An empty string clears it
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.

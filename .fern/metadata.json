@@ -9,10 +9,10 @@
     "package_name": "talkif",
     "offset_semantics": "item-index"
   },
-  "originGitCommit": "4cece67e9d065b90d53637c74eb0c48991b0f756",
+  "originGitCommit": "5789c8db720edcf0e52536e4b82998b2ea814fc5",
   "originGitCommitIsDirty": false,
   "invokedBy": "ci",
-  "requestedVersion": "0.4.0",
+  "requestedVersion": "0.5.0",
   "ciProvider": "github",
-  "sdkVersion": "0.4.0"
+  "sdkVersion": "0.5.0"
 }

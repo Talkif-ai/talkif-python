@@ -16,9 +16,10 @@ class ActionDefinition(UniversalBaseModel):
 
     Action types:
     - `"tts_say"`: Speak specific text (config: `{ text: "..." }`)
-    - `"play_audio"`: Play an audio file (config: `{ url: "..." }`)
-    - `"wait"`: Pause for duration (config: `{ durationMs: 1000 }`)
-    - `"webhook"`: Fire a webhook (config: `{ url: "...", method: "POST" }`)
+    - `"wait"`: Pause for duration (config: `{ durationMs: 1000 }`, at most 30000)
+
+    Any other type is refused. To call an HTTP endpoint, give the agent an
+    `http_request` function; to hand the call to a person, use a transfer node.
     """
 
     config: typing.Optional[typing.Dict[str, typing.Any]] = pydantic.Field(default=None)

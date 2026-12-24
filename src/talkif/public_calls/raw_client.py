@@ -11,6 +11,7 @@ from ..core.parse_error import ParsingError
 from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
 from ..core.serialization import convert_and_respect_annotation_metadata
+from ..errors.bad_request_error import BadRequestError
 from ..errors.conflict_error import ConflictError
 from ..errors.forbidden_error import ForbiddenError
 from ..errors.internal_server_error import InternalServerError
@@ -582,7 +583,9 @@ class RawPublicCallsClient:
             Call ID
 
         sdp : str
-            WebRTC SDP offer string
+            WebRTC SDP offer string: at most 16 KB, with an audio section and a
+            DTLS fingerprint, as every browser makes it. Any other text is refused
+            with 400 and the call still takes a correct offer.
 
         ice_servers : typing.Optional[typing.Sequence[IceServerEntry]]
             Ignored; the agent uses ICE servers Talkif issues for it (accepted so older clients keep working)
@@ -624,6 +627,17 @@ class RawPublicCallsClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 401:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
@@ -1263,7 +1277,9 @@ class AsyncRawPublicCallsClient:
             Call ID
 
         sdp : str
-            WebRTC SDP offer string
+            WebRTC SDP offer string: at most 16 KB, with an audio section and a
+            DTLS fingerprint, as every browser makes it. Any other text is refused
+            with 400 and the call still takes a correct offer.
 
         ice_servers : typing.Optional[typing.Sequence[IceServerEntry]]
             Ignored; the agent uses ICE servers Talkif issues for it (accepted so older clients keep working)
@@ -1305,6 +1321,17 @@ class AsyncRawPublicCallsClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 401:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),

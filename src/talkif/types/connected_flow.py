@@ -19,6 +19,17 @@ class ConnectedFlow(UniversalBaseModel):
     Optional description of the flow
     """
 
+    flow_version: typing_extensions.Annotated[
+        typing.Optional[str],
+        FieldMetadata(alias="flowVersion"),
+        pydantic.Field(
+            alias="flowVersion", description="Version the number is pinned to; absent when it follows the latest one"
+        ),
+    ] = None
+    """
+    Version the number is pinned to; absent when it follows the latest one
+    """
+
     id: str = pydantic.Field()
     """
     Unique identifier of the connected flow

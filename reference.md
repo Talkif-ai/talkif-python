@@ -63,6 +63,70 @@ client.billing.get_balance_summary()
 </dl>
 </details>
 
+<details><summary><code>client.billing.<a href="src/talkif/billing/client.py">list_charge_types</a>() -> ChargeTypeListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Every charge type the charge history can be filtered by, with its name.
+New types can be added at any time.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from talkif import Talkif
+from talkif.environment import TalkifEnvironment
+
+client = Talkif(
+    token="<token>",
+    environment=TalkifEnvironment.PRODUCTION,
+)
+
+client.billing.list_charge_types()
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.billing.<a href="src/talkif/billing/client.py">list_charges</a>(...) -> ChargeListResponse</code></summary>
 <dl>
 <dd>
@@ -94,13 +158,17 @@ from the first associated cost line item.
 ```python
 from talkif import Talkif
 from talkif.environment import TalkifEnvironment
+import datetime
 
 client = Talkif(
     token="<token>",
     environment=TalkifEnvironment.PRODUCTION,
 )
 
-client.billing.list_charges()
+client.billing.list_charges(
+    start_date=datetime.datetime.fromisoformat("2026-01-01T00:00:00+00:00"),
+    end_date=datetime.datetime.fromisoformat("2026-01-31T23:59:59+00:00"),
+)
 
 ```
 </dd>
@@ -116,7 +184,7 @@ client.billing.list_charges()
 <dl>
 <dd>
 
-**limit:** `typing.Optional[int]` — Page size (max 100)
+**limit:** `typing.Optional[int]` — Maximum number of items to return (default: 20, max: 100)
     
 </dd>
 </dl>
@@ -124,7 +192,7 @@ client.billing.list_charges()
 <dl>
 <dd>
 
-**offset:** `typing.Optional[int]` — Page offset
+**offset:** `typing.Optional[int]` — Number of items to skip (default: 0)
     
 </dd>
 </dl>
@@ -132,7 +200,7 @@ client.billing.list_charges()
 <dl>
 <dd>
 
-**charge_type:** `typing.Optional[ChargeTypeDb]` — Filter by charge type
+**charge_type:** `typing.Optional[ChargeTypeDb]` — Only charges of this type
     
 </dd>
 </dl>
@@ -140,7 +208,7 @@ client.billing.list_charges()
 <dl>
 <dd>
 
-**status:** `typing.Optional[ChargeStatus]` — Filter by status
+**status:** `typing.Optional[ChargeStatus]` — Only charges with this status
     
 </dd>
 </dl>
@@ -148,7 +216,7 @@ client.billing.list_charges()
 <dl>
 <dd>
 
-**start_date:** `typing.Optional[str]` — Filter from date (inclusive)
+**start_date:** `typing.Optional[datetime.datetime]` — Only charges created at or after this timestamp
     
 </dd>
 </dl>
@@ -156,7 +224,7 @@ client.billing.list_charges()
 <dl>
 <dd>
 
-**end_date:** `typing.Optional[str]` — Filter to date (inclusive)
+**end_date:** `typing.Optional[datetime.datetime]` — Only charges created at or before this timestamp
     
 </dd>
 </dl>
@@ -4989,7 +5057,7 @@ client.contacts.update_contact(
 <dl>
 <dd>
 
-**company:** `typing.Optional[str]` — Company or organization name
+**company:** `typing.Optional[str]` — Company or organization name. An empty string clears it
     
 </dd>
 </dl>
@@ -4997,7 +5065,7 @@ client.contacts.update_contact(
 <dl>
 <dd>
 
-**email:** `typing.Optional[str]` — Email address
+**email:** `typing.Optional[str]` — Email address. An empty string clears it
     
 </dd>
 </dl>
@@ -5029,7 +5097,7 @@ client.contacts.update_contact(
 <dl>
 <dd>
 
-**notes:** `typing.Optional[str]` — Free-text notes (max 5000 characters)
+**notes:** `typing.Optional[str]` — Free-text notes (max 5000 characters). Replaces the stored notes; an empty string clears them
     
 </dd>
 </dl>
@@ -5037,7 +5105,7 @@ client.contacts.update_contact(
 <dl>
 <dd>
 
-**occupation:** `typing.Optional[str]` — Job title or occupation
+**occupation:** `typing.Optional[str]` — Job title or occupation. An empty string clears it
     
 </dd>
 </dl>
@@ -5069,7 +5137,7 @@ client.contacts.update_contact(
 <dl>
 <dd>
 
-**timezone:** `typing.Optional[str]` — IANA timezone identifier
+**timezone:** `typing.Optional[str]` — IANA timezone identifier. An empty string clears it
     
 </dd>
 </dl>

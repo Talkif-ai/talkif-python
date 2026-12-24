@@ -17,6 +17,19 @@ class FlowVersionSummary(UniversalBaseModel):
     without the full definition.
     """
 
+    change_count: typing_extensions.Annotated[
+        typing.Optional[int],
+        FieldMetadata(alias="changeCount"),
+        pydantic.Field(
+            alias="changeCount",
+            description="Number of changes from the previous version; absent for the first one.\nThe changes themselves are on the version's detail",
+        ),
+    ] = None
+    """
+    Number of changes from the previous version; absent for the first one.
+    The changes themselves are on the version's detail
+    """
+
     notes: typing.Optional[str] = pydantic.Field(default=None)
     """
     Changelog notes for this version
@@ -29,6 +42,15 @@ class FlowVersionSummary(UniversalBaseModel):
     ]
     """
     Timestamp when this version was published
+    """
+
+    published_by_name: typing_extensions.Annotated[
+        typing.Optional[str],
+        FieldMetadata(alias="publishedByName"),
+        pydantic.Field(alias="publishedByName", description="Display name of the user who published this version"),
+    ] = None
+    """
+    Display name of the user who published this version
     """
 
     version: str = pydantic.Field()

@@ -8,6 +8,7 @@ import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ..core.serialization import FieldMetadata
 from .call_analysis_status import CallAnalysisStatus
+from .call_carrier_response import CallCarrierResponse
 from .call_direction import CallDirection
 from .call_end_reason import CallEndReason
 from .call_failure_code import CallFailureCode
@@ -66,6 +67,7 @@ class CallDetailsResponse(UniversalBaseModel):
     Campaign ID if the call is part of a bulk campaign
     """
 
+    carrier: typing.Optional[CallCarrierResponse] = None
     collected_data: typing_extensions.Annotated[
         typing.Optional[typing.Dict[str, typing.Optional[CollectedValue]]],
         FieldMetadata(alias="collectedData"),

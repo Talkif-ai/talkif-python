@@ -15,6 +15,7 @@ CallFailureCode = typing.Union[
         "busy",
         "no_answer",
         "rejected",
+        "carrier_rejected",
         "canceled",
         "timeout",
         "unknown",

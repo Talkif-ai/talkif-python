@@ -85,6 +85,15 @@ class CampaignContactResponse(UniversalBaseModel):
     Unique identifier for this campaign contact entry
     """
 
+    last_attempt_at: typing_extensions.Annotated[
+        typing.Optional[dt.datetime],
+        FieldMetadata(alias="lastAttemptAt"),
+        pydantic.Field(alias="lastAttemptAt", description="When the latest call to this contact was created"),
+    ] = None
+    """
+    When the latest call to this contact was created
+    """
+
     max_attempts: typing_extensions.Annotated[
         int,
         FieldMetadata(alias="maxAttempts"),
@@ -106,6 +115,21 @@ class CampaignContactResponse(UniversalBaseModel):
     priority: int = pydantic.Field()
     """
     Queue priority (lower value = higher priority)
+    """
+
+    skip_reason: typing_extensions.Annotated[
+        typing.Optional[str],
+        FieldMetadata(alias="skipReason"),
+        pydantic.Field(
+            alias="skipReason",
+            description="Why the contact was skipped (if status is `skipped`): `dnc_list`,\n`daily_number_limit`, `premium_destination`, `first_payment_required`,\n`destination_country_not_allowed`, `costly_destination`,\n`destination_rate_unknown`, or the reason sent with the skip request",
+        ),
+    ] = None
+    """
+    Why the contact was skipped (if status is `skipped`): `dnc_list`,
+    `daily_number_limit`, `premium_destination`, `first_payment_required`,
+    `destination_country_not_allowed`, `costly_destination`,
+    `destination_rate_unknown`, or the reason sent with the skip request
     """
 
     skipped_at: typing_extensions.Annotated[
